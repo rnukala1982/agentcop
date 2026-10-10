@@ -18,7 +18,7 @@ from agentcop.models import Case, ProviderStatus, Status
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS agents (
     fingerprint     TEXT PRIMARY KEY,
-    agprov_id        TEXT NOT NULL,
+    agent_id        TEXT NOT NULL,
     name            TEXT,
     publisher       TEXT,
     provider_id   TEXT,
@@ -30,14 +30,14 @@ CREATE TABLE IF NOT EXISTS agents (
 );
 CREATE TABLE IF NOT EXISTS aliases (
     fingerprint TEXT NOT NULL,
-    agprov_id    TEXT NOT NULL,
+    agent_id    TEXT NOT NULL,
     seen_at     TEXT NOT NULL,
-    PRIMARY KEY (fingerprint, agprov_id)
+    PRIMARY KEY (fingerprint, agent_id)
 );
 CREATE TABLE IF NOT EXISTS cases (
     case_id         TEXT PRIMARY KEY,
     fingerprint     TEXT NOT NULL,
-    agprov_id        TEXT NOT NULL,
+    agent_id        TEXT NOT NULL,
     provider_id   TEXT,
     ts              TEXT NOT NULL,
     penalty         TEXT NOT NULL,
@@ -68,7 +68,7 @@ def default_db_path() -> Path:
 @dataclass
 class AgentRecord:
     fingerprint: str
-    agprov_id: str
+    agent_id: str
     name: str | None
     publisher: str | None
     provider_id: str | None
@@ -94,47 +94,47 @@ class Registry:
         return self._agent(row) if row else None
 
     def find_agent(self, key: str) -> AgentRecord | None:
-        """Look up by fingerprint, current agprov_id, or any historical alias."""
+        """Look up by fingerprint, current agent_id, or any historical alias."""
         rec = self.get_agent(key)
         if rec:
             return rec
-        row = self.conn.execute("SELECT * FROM agents WHERE agprov_id=?", (key,)).fetchone()
+        row = self.conn.execute("SELECT * FROM agents WHERE agent_id=?", (key,)).fetchone()
         if row:
             return self._agent(row)
-        alias = self.conn.execute("SELECT fingerprint FROM aliases WHERE agprov_id=?", (key,)).fetchone()
+        alias = self.conn.execute("SELECT fingerprint FROM aliases WHERE agent_id=?", (key,)).fetchone()
         return self.get_agent(alias["fingerprint"]) if alias else None
 
     def aliases(self, fingerprint: str) -> list[str]:
         rows = self.conn.execute(
-            "SELECT agprov_id FROM aliases WHERE fingerprint=? ORDER BY seen_at", (fingerprint,)
+            "SELECT agent_id FROM aliases WHERE fingerprint=? ORDER BY seen_at", (fingerprint,)
         ).fetchall()
-        return [r["agprov_id"] for r in rows]
+        return [r["agent_id"] for r in rows]
 
     def touch_agent(self, fingerprint: str, agent: dict[str, Any]) -> list[str]:
         """Register or refresh an identity. Returns prior aliases if the name changed."""
         ts = now()
-        agprov_id = agent.get("id", "unknown")
+        agent_id = agent.get("id", "unknown")
         ent = (agent.get("provider") or {}).get("id")
         existing = self.get_agent(fingerprint)
         prior_aliases = self.aliases(fingerprint)
         if existing is None:
             self.conn.execute(
-                "INSERT INTO agents(fingerprint, agprov_id, name, publisher, provider_id, status,"
+                "INSERT INTO agents(fingerprint, agent_id, name, publisher, provider_id, status,"
                 " lifetime_points, bookings, first_seen, last_seen) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (fingerprint, agprov_id, agent.get("name"), agent.get("publisher"), ent,
+                (fingerprint, agent_id, agent.get("name"), agent.get("publisher"), ent,
                  Status.ACTIVE.name, 0, 0, ts, ts),
             )
         else:
             self.conn.execute(
-                "UPDATE agents SET agprov_id=?, name=?, last_seen=? WHERE fingerprint=?",
-                (agprov_id, agent.get("name"), ts, fingerprint),
+                "UPDATE agents SET agent_id=?, name=?, last_seen=? WHERE fingerprint=?",
+                (agent_id, agent.get("name"), ts, fingerprint),
             )
         self.conn.execute(
-            "INSERT OR IGNORE INTO aliases(fingerprint, agprov_id, seen_at) VALUES (?,?,?)",
-            (fingerprint, agprov_id, ts),
+            "INSERT OR IGNORE INTO aliases(fingerprint, agent_id, seen_at) VALUES (?,?,?)",
+            (fingerprint, agent_id, ts),
         )
         self.conn.commit()
-        return [a for a in prior_aliases if a != agprov_id]
+        return [a for a in prior_aliases if a != agent_id]
 
     def update_agent(self, fingerprint: str, status: Status, add_points: float, booked: bool) -> None:
         self.conn.execute(
@@ -163,7 +163,7 @@ class Registry:
         )
         self.conn.execute(
             "INSERT INTO cases VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-            (case.case_id, case.fingerprint, case.agprov_id, case.provider_id, case.inspected_at,
+            (case.case_id, case.fingerprint, case.agent_id, case.provider_id, case.inspected_at,
              case.sentence.penalty, case.sentence.status_after, case.worst_severity, case.points,
              case.fine, exec_large_ent, json.dumps(case.to_dict())),
         )
@@ -220,7 +220,7 @@ class Registry:
     @staticmethod
     def _agent(row: sqlite3.Row) -> AgentRecord:
         return AgentRecord(
-            fingerprint=row["fingerprint"], agprov_id=row["agprov_id"], name=row["name"],
+            fingerprint=row["fingerprint"], agent_id=row["agent_id"], name=row["name"],
             publisher=row["publisher"], provider_id=row["provider_id"], status=Status[row["status"]],
             lifetime_points=row["lifetime_points"], bookings=row["bookings"],
             first_seen=row["first_seen"], last_seen=row["last_seen"],

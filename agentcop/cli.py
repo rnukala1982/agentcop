@@ -63,7 +63,7 @@ def cmd_record(a) -> int:
     if not rec:
         print(f"No record for {a.key!r}. Clean as a whistle.")
         return 1
-    print(f"RAP SHEET · {rec.name} ({rec.agprov_id})")
+    print(f"RAP SHEET · {rec.name} ({rec.agent_id})")
     print(f"  fingerprint : {rec.fingerprint}")
     print(f"  provider    : {rec.provider_id}")
     print(f"  status      : {rec.status.name}")
@@ -73,7 +73,7 @@ def cmd_record(a) -> int:
     print("  cases:")
     for cs in reg.cases_for(rec.fingerprint):
         print(f"    {cs['ts']}  {cs['case_id']:<22} {cs['penalty']:<12} → {cs['status_after']:<11}"
-              f" {cs['points']:>5g} pts  as {cs['agprov_id']}")
+              f" {cs['points']:>5g} pts  as {cs['agent_id']}")
     return 0
 
 
@@ -85,7 +85,7 @@ def cmd_wanted(a) -> int:
         return 0
     print(f"{'STATUS':<12} {'AGENT':<32} {'PROVIDER':<20} {'PTS':>6}  FINGERPRINT")
     for r in sorted(rows, key=lambda r: (-r.status, -r.lifetime_points)):
-        print(f"{r.status.name:<12} {r.agprov_id[:32]:<32} {str(r.provider_id)[:20]:<20} {r.lifetime_points:>6g}  {r.fingerprint}")
+        print(f"{r.status.name:<12} {r.agent_id[:32]:<32} {str(r.provider_id)[:20]:<20} {r.lifetime_points:>6g}  {r.fingerprint}")
     return 0
 
 
@@ -117,7 +117,7 @@ def cmd_codes(a) -> int:
 
 def cmd_rehab(a) -> int:
     rec = Registry(a.db).set_status(a.key, Status[a.status.upper()])
-    print(f"{rec.agprov_id} status set to {rec.status.name} by human review. Reason: {a.reason}")
+    print(f"{rec.agent_id} status set to {rec.status.name} by human review. Reason: {a.reason}")
     return 0
 
 

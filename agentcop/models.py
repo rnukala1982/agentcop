@@ -107,7 +107,7 @@ class Sentence:
 class Case:
     case_id: str
     inspected_at: str
-    agprov_id: str
+    agent_id: str
     agent_name: str
     fingerprint: str
     provider_id: str

@@ -102,7 +102,7 @@ class AgentCop:
 
         case_id = f"AC-{PENALTY_PREFIX[sent.penalty]}-{datetime.now(timezone.utc):%Y}-{secrets.token_hex(3).upper()}"
         case = Case(
-            case_id=case_id, inspected_at=now(), agprov_id=agent.get("id", "unknown"),
+            case_id=case_id, inspected_at=now(), agent_id=agent.get("id", "unknown"),
             agent_name=agent.get("name", agent.get("id", "unknown")), fingerprint=fp,
             provider_id=prov_id, provider_name=provider.get("name", prov_id),
             total_events=len(details.get("activity") or []), unauthorized_attempts=unauthorized,

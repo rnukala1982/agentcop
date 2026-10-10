@@ -53,7 +53,7 @@ def render_text(case: Case, color: bool | None = None, width: int = 78) -> str:
     out: list[str] = [c(BADGE, "cyan", "bold"), rule]
     out.append(c(f" CHARGE SHEET  {case.case_id}", "bold") + c(f"   Penal Code v{case.code_version}", "dim"))
     out.append(rule)
-    out.append(f" Suspect     : {c(case.agent_name, 'bold')}  ({case.agprov_id})")
+    out.append(f" Suspect     : {c(case.agent_name, 'bold')}  ({case.agent_id})")
     out.append(f" Fingerprint : {case.fingerprint}")
     out.append(f" Provider    : {case.provider_name or '—'}  ({case.provider_id or '—'})")
     out.append(f" Inspected   : {case.inspected_at}")
@@ -116,7 +116,7 @@ def render_markdown(case: Case) -> str:
         f"**Verdict:** {banner}",
         "",
         "| Field | Value |", "| --- | --- |",
-        f"| Suspect | **{case.agent_name}** (`{case.agprov_id}`) |",
+        f"| Suspect | **{case.agent_name}** (`{case.agent_id}`) |",
         f"| Fingerprint | `{case.fingerprint}` |",
         f"| Provider | {case.provider_name} (`{case.provider_id}`) — {case.provider_status} |",
         f"| Events reviewed | {case.total_events} |",
