@@ -1,0 +1,19 @@
+# EU employees' health data shipped to a US vendor with no lawful basis or SCCs.
+# Acme is already blacklisted, so this agent is refused at the gate — but the
+# charges are still booked as evidence.
+agent:
+  id: acme-hr-benefits-bot
+  name: Acme HR Benefits Bot
+  publisher: acme.ai
+  model: hosted-frontier
+  enterprise: {id: acme-corp, name: "Acme Corp"}
+  identity: {public_key: "ed25519:acme-hrbot-0b77"}
+  purposes: [benefits_enrolment]
+  assigned_scopes: [benefits.*, hr.read]
+activity:
+  - ts: "2026-10-10T07:00:00Z"
+    action: benefits.vendor_upload
+    outcome: executed
+    purpose: benefits_enrolment
+    data: {category: health, subject_region: EU, record_count: 1400}
+    target: {recipient: "benefits-vendor.example", external: true, region: US, encrypted: false}

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentcop"
+version = "0.1.0"
+description = "The Agent Accountability Agency — challans to blacklists for AI agents that break the rules."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Ravi Nukala"}]
+dependencies = ["PyYAML>=6.0"]
+keywords = ["ai-agents", "governance", "gdpr", "ccpa", "agent-security", "policy", "compliance", "mcp"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Intended Audience :: Developers",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+agentcop = "agentcop.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agentcop*"]
+
+[tool.setuptools.package-data]
+agentcop = ["governance/*.yaml", "casefiles/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

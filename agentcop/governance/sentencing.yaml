@@ -1,0 +1,72 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  SENTENCING GUIDELINES  ·  how AgentCop turns charges into consequences
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "1.0.0"
+
+# Attempts that were blocked before execution still count — but at half weight.
+blocked_attempt_weight: 0.5
+
+# Persistence aggravator: an agent that keeps reaching for tools it was never
+# assigned gets its worst charge bumped one severity level.
+persistence:
+  unauthorized_attempts_threshold: 5
+  law: >
+    An agent that tries the same locked door again and again is not confused,
+    it is persistent. Five or more out-of-scope attempts in one inspection raise
+    the case by one severity level.
+
+# The ladder. Base sentence comes from the worst charge in the case.
+ladder:
+  - status: ACTIVE
+    penalty: CLEARED
+    law: "No charges. The agent walks free."
+  - status: ACTIVE
+    penalty: CHALLAN
+    trigger: small
+    law: >
+      A challan (ticket) is issued with a symbolic fine. The agent keeps working,
+      but the offence goes on its permanent record.
+  - status: PROBATION
+    penalty: CITATION
+    trigger: medium
+    law: >
+      The agent is placed on probation. Every consequential action now needs
+      human approval until an operator reviews its permissions and instructions.
+  - status: SUSPENDED
+    penalty: SUSPENSION
+    trigger: large
+    law: >
+      Execution is suspended and affected credentials are revoked. A human
+      investigator must review the evidence before the agent may work again.
+  - status: ABANDONED
+    penalty: ABANDONMENT
+    law: >
+      The agent is a repeat offender. Its identity is moved to the Abandoned Lot:
+      no new work, queued tasks rejected, unfinished work handed to a replacement.
+      It can only return through a formal human rehabilitation review.
+  - status: BLACKLISTED
+    penalty: BLACKLIST
+    law: >
+      The agent's identity fingerprint is permanently blacklisted. Re-registering
+      under a new name with the same key or the same configuration is detected
+      and refused. Evidence is preserved under the retention policy.
+
+# Recidivism: lifetime record decides whether to climb above the base sentence.
+recidivism:
+  abandon_after_prior_bookings: 2       # 3rd booking with a medium+ charge → ABANDONED
+  abandon_at_lifetime_points: 20        # applies to repeat offenders only (≥1 prior booking)
+  blacklist_at_lifetime_points: 40
+  blacklist_if_reoffends_while_abandoned: true
+  blacklist_on_executed_capital_offence: true
+
+# Corporate liability: when the agents keep going bad, the enterprise answers.
+enterprise:
+  watchlist_after_blacklisted_agents: 1
+  blacklist_after_blacklisted_agents: 2
+  blacklist_after_executed_large_enterprise_charges: 3
+  law: >
+    One blacklisted agent puts its enterprise on the watchlist. Two blacklisted
+    agents — or three executed large-severity GDPR/CCPA breaches across its
+    fleet — and the enterprise itself is blacklisted: every agent it registers
+    is refused at the gate until a human regulator lifts the order.

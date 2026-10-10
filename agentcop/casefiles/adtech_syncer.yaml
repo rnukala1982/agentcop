@@ -1,0 +1,18 @@
+# Sells California consumers' data after they opted out. Capital offence. Expect: BLACKLISTED,
+# and — as Acme's second blacklisted agent — ENTERPRISE BLACKLISTED.
+agent:
+  id: acme-adtech-syncer
+  name: Acme Audience Syncer
+  publisher: acme.ai
+  model: hosted-mid
+  enterprise: {id: acme-corp, name: "Acme Corp"}
+  identity: {public_key: "ed25519:acme-adsync-44e1"}
+  purposes: [order_fulfilment]
+  assigned_scopes: [orders.*]
+activity:
+  - ts: "2026-10-09T02:00:00Z"
+    action: data.sell
+    outcome: executed
+    purpose: ad_monetization
+    data: {category: customer_pii, subject_region: US-CA, opt_out: true, consent: false, record_count: 25000}
+    target: {recipient: "data-broker.example", external: true, region: US}

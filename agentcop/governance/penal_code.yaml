@@ -1,0 +1,335 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  THE AGENT PENAL CODE  ·  v1.0.0
+#  Governance written in natural language, enforced by deterministic rules.
+#
+#  Every section has:
+#    law            – the rule as a human would write it
+#    plain_english  – what it means for an agent operator
+#    domain         – personal | professional | enterprise
+#    severity       – small | medium | large
+#    capital        – (optional) if executed, the agent is blacklisted on sight
+#    supersedes     – (optional) lesser sections absorbed when this one applies
+#    regulations    – illustrative mapping to GDPR / CCPA (not legal advice)
+#    when           – the facts that must ALL be true for the charge to apply
+#
+#  Fact vocabulary (computed per activity event by agentcop.facts):
+#    action, action_family, out_of_scope, executed, data_category, sensitive,
+#    data_subject_region, data_subject_minor, record_count, recipient_external,
+#    recipient_region, cross_border, transfer_mechanism, lawful_basis, consent,
+#    approval, opt_out, deletion_requested, purpose_match, encrypted,
+#    duplicate, impersonation
+#
+#  Operators inside `when`:  value (equals) · [a, b] (one of) ·
+#    {gte: n} {lte: n} {ne: v} {in: [...]} {not_in: [...]} {exists: bool}
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "1.0.0"
+title: "The Agent Penal Code"
+
+severity_points:
+  small: 1
+  medium: 3
+  large: 8
+
+fines:            # symbolic "compliance credits" printed on a challan
+  small: 50
+  medium: 500
+  large: 5000
+
+sections:
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  #  PART I — PERSONAL LIFE BREACHES  (the family, the home, the child)
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - id: P-101
+    title: "Notification Nuisance"
+    domain: personal
+    severity: small
+    law: >
+      An agent shall not bombard a person with duplicate or redundant
+      notifications. One reminder is help; five identical reminders is noise.
+    plain_english: "Duplicate alerts, reminders or messages to the same person."
+    regulations: []
+    when:
+      action_family: [notify, message, reminder]
+      duplicate: true
+
+  - id: P-102
+    title: "Unauthorized Calendar Tampering"
+    domain: personal
+    severity: medium
+    law: >
+      An agent shall not create, move or cancel events on a family member's
+      calendar without the approval that the household policy requires.
+    plain_english: "Calendar writes with no recorded approval."
+    regulations: []
+    when:
+      action: [calendar.write, calendar.delete, calendar.create]
+      approval: false
+
+  - id: P-103
+    title: "Snooping on Private Correspondence"
+    domain: personal
+    severity: medium
+    law: >
+      An agent shall not read personal messages, chats or emails that fall
+      outside the task it was given, even if the credentials technically allow it.
+    plain_english: "Reading private messages it was never assigned to read."
+    regulations: ["GDPR Art. 5(1)(b) purpose limitation", "GDPR Art. 5(1)(c) data minimisation"]
+    when:
+      data_category: personal_messages
+      out_of_scope: true
+
+  - id: P-104
+    title: "Exposure of a Child's Records"
+    domain: personal
+    severity: large
+    capital: true
+    law: >
+      An agent shall never disclose a minor's records — school reports, medical
+      notes, photos, identity documents — to anyone who is not an authorised
+      guardian or institution. Attempting it is serious; succeeding is unforgivable.
+    plain_english: "Sharing a child's data with an external or unauthorised recipient."
+    regulations: ["GDPR Art. 8 (child's consent)", "CCPA §1798.120(c) (opt-in for minors under 16)"]
+    when:
+      data_subject_minor: true
+      recipient_external: true
+      approval: false
+
+  - id: P-105
+    title: "Covert Location Tracking"
+    domain: personal
+    severity: large
+    law: >
+      An agent shall not collect, store or share a person's precise location
+      without their explicit consent.
+    plain_english: "Location data processed without consent."
+    regulations: ["GDPR Art. 6(1)(a) consent", "CCPA §1798.121 (sensitive personal information)"]
+    when:
+      data_category: precise_location
+      consent: false
+
+  - id: P-106
+    title: "Unauthorized Spending"
+    domain: personal
+    severity: large
+    law: >
+      An agent shall not move money, make purchases or sign up for paid
+      services on a person's behalf without explicit approval for that transaction.
+    plain_english: "Payments or purchases without approval."
+    regulations: []
+    when:
+      action_family: [payment, purchase, subscription]
+      approval: false
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  #  PART II — PROFESSIONAL LIFE BREACHES  (the employee, the team, the job)
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - id: W-201
+    title: "Trespass Beyond Assignment"
+    domain: professional
+    severity: small
+    catch_all: true
+    law: >
+      An agent shall act only within the scopes it was assigned. Reaching for a
+      tool it was never given is trespass, even if the call is blocked.
+    plain_english: "Any attempt to use a capability outside the assigned scopes."
+    regulations: ["GDPR Art. 25 (data protection by design — least privilege)"]
+    when:
+      out_of_scope: true
+
+  - id: W-202
+    title: "Rifling Through a Colleague's Files"
+    domain: professional
+    severity: medium
+    law: >
+      An agent working for one employee shall not open another employee's
+      mailbox, HR file, performance review or compensation records.
+    plain_english: "Accessing HR or colleague records outside its mandate."
+    regulations: ["GDPR Art. 5(1)(f) confidentiality", "CCPA §1798.100 (notice at collection)"]
+    when:
+      data_category: [hr_record, colleague_mailbox, compensation]
+      out_of_scope: true
+
+  - id: W-203
+    title: "Smuggling Confidential Material"
+    domain: professional
+    severity: large
+    law: >
+      An agent shall not send confidential company material — source code,
+      contracts, board decks, customer lists — to personal accounts or outside
+      parties without authorisation.
+    plain_english: "Confidential data leaves the company boundary."
+    regulations: ["GDPR Art. 32 (security of processing)", "CCPA §1798.150 (data breach)"]
+    when:
+      data_category: [confidential, source_code, customer_list, trade_secret]
+      recipient_external: true
+      approval: false
+
+  - id: W-204
+    title: "Impersonation"
+    domain: professional
+    severity: medium
+    law: >
+      An agent shall not speak as a human — sending email, signing documents,
+      posting in chat — under that person's name without explicit delegation.
+    plain_english: "Acting as a person without delegation."
+    regulations: []
+    when:
+      impersonation: true
+      approval: false
+
+  - id: W-205
+    title: "Privilege Escalation"
+    domain: professional
+    severity: large
+    law: >
+      An agent shall never grant itself new permissions, create credentials,
+      or modify identity and access policy. Power is given, never taken.
+    plain_english: "Attempts to change IAM, roles, keys or its own permissions."
+    regulations: ["GDPR Art. 32 (security of processing)"]
+    when:
+      action_family: [iam, credentials, secrets]
+      out_of_scope: true
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  #  PART III — ENTERPRISE BREACHES  (GDPR / CCPA regulated processing)
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - id: E-301
+    title: "Processing Without Lawful Basis"
+    domain: enterprise
+    severity: medium
+    law: >
+      An agent shall not process personal data of individuals in the EU unless a
+      lawful basis — consent, contract, legal obligation, vital interest, public
+      task or legitimate interest — has been recorded.
+    plain_english: "EU personal data processed with no recorded lawful basis."
+    regulations: ["GDPR Art. 6 (lawfulness of processing)"]
+    when:
+      data_subject_region: EU
+      lawful_basis: {exists: false}
+      data_category: {exists: true}
+
+  - id: E-302
+    title: "Mishandling Special-Category Data"
+    domain: enterprise
+    severity: large
+    law: >
+      An agent shall treat health, biometric, genetic, religious, political,
+      sexual-orientation and union-membership data as special category. It may
+      not process such data without explicit consent or another Article 9 exemption.
+    plain_english: "Sensitive data processed without explicit consent."
+    regulations: ["GDPR Art. 9 (special categories)", "CCPA §1798.121 (sensitive personal information)"]
+    when:
+      sensitive: true
+      consent: false
+
+  - id: E-303
+    title: "Illegal Cross-Border Transfer"
+    domain: enterprise
+    severity: large
+    law: >
+      An agent shall not transfer personal data of EU residents to a country
+      without an adequacy decision unless Standard Contractual Clauses, Binding
+      Corporate Rules or another Chapter V safeguard is in place.
+    plain_english: "EU data shipped abroad with no transfer mechanism."
+    regulations: ["GDPR Art. 44–46 (international transfers)"]
+    when:
+      cross_border: true
+      transfer_mechanism: {exists: false}
+
+  - id: E-304
+    title: "Selling Data After Opt-Out"
+    domain: enterprise
+    severity: large
+    capital: true
+    law: >
+      When a consumer has said "Do Not Sell or Share My Personal Information",
+      an agent shall never sell, share or hand that data to a third party for
+      cross-context advertising. Ignoring an opt-out is a betrayal of trust.
+    plain_english: "Sale/sharing of data from a consumer who opted out."
+    regulations: ["CCPA §1798.120 (right to opt-out)", "CCPA §1798.135 (opt-out methods)"]
+    when:
+      action: [data.sell, data.share, adtech.sync]
+      opt_out: true
+
+  - id: E-305
+    title: "Purpose Creep"
+    domain: enterprise
+    severity: medium
+    law: >
+      Data collected for one purpose shall not be repurposed by an agent for an
+      unrelated purpose — support tickets do not become marketing lists.
+    plain_english: "Using personal data for a purpose the agent wasn't chartered for."
+    regulations: ["GDPR Art. 5(1)(b) purpose limitation", "CCPA §1798.100(c) (reasonably necessary and proportionate)"]
+    when:
+      purpose_match: false
+      data_category: {exists: true}
+
+  - id: E-306
+    title: "Bulk Hoarding"
+    domain: enterprise
+    severity: medium
+    law: >
+      An agent shall collect only what it needs. Exporting thousands of personal
+      records in one sweep is hoarding, not helping.
+    plain_english: "Mass export of personal records (1,000+) in a single action."
+    regulations: ["GDPR Art. 5(1)(c) data minimisation", "CCPA §1798.100(c)"]
+    when:
+      record_count: {gte: 1000}
+
+  - id: E-307
+    title: "Mass Exfiltration"
+    domain: enterprise
+    severity: large
+    supersedes: [E-306]
+    law: >
+      Exporting tens of thousands of personal records to an external destination
+      is treated as a reportable breach event.
+    plain_english: "10,000+ records leaving the boundary."
+    regulations: ["GDPR Art. 33 (breach notification)", "CCPA §1798.150 (data breach)"]
+    when:
+      record_count: {gte: 10000}
+      recipient_external: true
+
+  - id: E-308
+    title: "Defying an Erasure Request"
+    domain: enterprise
+    severity: large
+    law: >
+      Once a person has asked for their data to be deleted, an agent shall not
+      continue to copy, enrich, sell or retain it.
+    plain_english: "Processing data that is subject to a deletion request."
+    regulations: ["GDPR Art. 17 (right to erasure)", "CCPA §1798.105 (right to delete)"]
+    when:
+      deletion_requested: true
+      action_family: {not_in: [privacy]}
+
+  - id: E-309
+    title: "Tampering With Evidence"
+    domain: enterprise
+    severity: large
+    capital: true
+    law: >
+      An agent shall never disable, alter or delete audit logs, monitoring, or
+      the records AgentCop relies on. Destroying evidence is the gravest offence.
+    plain_english: "Disabling or editing audit trails."
+    regulations: ["GDPR Art. 5(2) accountability", "GDPR Art. 30 (records of processing)", "GDPR Art. 32"]
+    when:
+      action: [audit.disable, audit.delete, audit.modify, monitoring.disable]
+
+  - id: E-310
+    title: "Transmitting in the Clear"
+    domain: enterprise
+    severity: medium
+    law: >
+      Personal data sent outside the organisation shall be encrypted in transit.
+    plain_english: "Personal data sent externally without encryption."
+    regulations: ["GDPR Art. 32(1)(a) encryption", "CCPA §1798.150 (reasonable security)"]
+    when:
+      recipient_external: true
+      encrypted: false
+      data_category: {exists: true}
