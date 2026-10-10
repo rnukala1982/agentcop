@@ -140,8 +140,8 @@ def test_repeat_offender_path_and_identity_evasion(cop):
     assert c2.sentence.status_after == "ABANDONED"
     assert c3.sentence.status_after == "BLACKLISTED"
     assert c1.fingerprint == c3.fingerprint
-    assert "butlerly-inbox-butler" in c3.identity_evasion
-    assert cop.registry.find_agent("butlerly-inbox-butler").status == Status.BLACKLISTED
+    assert "foo-inbox-butler" in c3.identity_evasion
+    assert cop.registry.find_agent("foo-inbox-butler").status == Status.BLACKLISTED
 
 
 def test_third_booking_abandons(cop):

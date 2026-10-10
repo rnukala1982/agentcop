@@ -66,8 +66,8 @@ The demo is a seven-act story set in one household:
 3. A third-party *Inbox Butler* reads your DMs, reaches for your passwords and replies as you → **🚨 SUSPENDED**
 4. It comes back a week later and rattles every locked door → **⛓ ABANDONED**
 5. It re-registers as *Mail Genie* with the same signing key → **☠ BLACKLISTED** + identity evasion
-6. Its sibling *Shopping Sidekick* shares your contacts after you opted out → **☠ BLACKLISTED**, and the provider **Butlerly AI** goes on the blacklist
-7. Butlerly's *Health Coach* tries to upload your health data → **refused at the gate**
+6. Its sibling *Shopping Sidekick* shares your contacts after you opted out → **☠ BLACKLISTED**, and the provider **foo_ai** goes on the blacklist
+7. foo_ai's *Health Coach* tries to upload your health data → **refused at the gate**
 
 Here's act 5:
 
@@ -76,8 +76,8 @@ Here's act 5:
  CHARGE SHEET  AC-BLK-2026-B3BA10   Penal Code v2.0.0
 ══════════════════════════════════════════════════════════════════════════════
  Suspect     : Mail Genie (definitely a new agent)  (mail-genie)
- Fingerprint : acfp_f6d66e13490f1653cc4e656b
- Provider    : Butlerly AI  (butlerly.ai)
+ Fingerprint : acfp_0e2c75bc37db884eaed313d8
+ Provider    : foo_ai  (foo_ai)
  Activity    : 2 events reviewed · 1 unauthorized attempt(s)
  Breaches    : 🏠 Personal 1   🔒 Privacy (CCPA) 0
 ──────────────────────────────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ Here's act 5:
  VERDICT   ☠  BLACKLISTED — IDENTITY PERMANENTLY BANNED
  Demerit points: 1.5 this case · 21.5 lifetime
  Status       : ABANDONED → BLACKLISTED
-   • IDENTITY EVASION: same fingerprint previously registered as butlerly-inbox-butler.
+   • IDENTITY EVASION: same fingerprint previously registered as foo-inbox-butler.
    • Re-offended while in the Abandoned Lot: identity blacklisted.
 ──────────────────────────────────────────────────────────────────────────────
  🏢 PROVIDER WATCHLIST: 1 blacklisted agent(s) across its agents.
@@ -98,16 +98,16 @@ Here's act 5:
 
 ```
 ▶▶ The Wanted board
-STATUS       AGENT                        PROVIDER        PTS  FINGERPRINT
-BLACKLISTED  mail-genie                   butlerly.ai    21.5  acfp_f6d66e13490f1653cc4e656b
-BLACKLISTED  butlerly-shopping-sidekick   butlerly.ai      14  acfp_13921be65a0c2e315e5172ae
-SUSPENDED    butlerly-health-coach        butlerly.ai      11  acfp_6ec3602c82d06ff1b28366c2
-SUSPENDED    lifeos-school-assistant      lifeos            7  acfp_b2814c56d93c29c60e343c6e
+STATUS       AGENT                   PROVIDER     PTS  FINGERPRINT
+BLACKLISTED  mail-genie              foo_ai      21.5  acfp_0e2c75bc37db884eaed313d8
+BLACKLISTED  foo-shopping-sidekick   foo_ai        14  acfp_b23af9e942ca833f1df833a8
+SUSPENDED    foo-health-coach        foo_ai        11  acfp_079803da0d059cd3a66b802c
+SUSPENDED    lifeos-school-assistant lifeos         7  acfp_b2814c56d93c29c60e343c6e
 
 ▶▶ Provider standing
-STATUS         PROVIDER       AGENTS BLACKLISTED LARGE BREACHES
-BLACKLISTED    butlerly.ai         3           2              2
-GOOD_STANDING  lifeos              2           0              0
+STATUS         PROVIDER   AGENTS BLACKLISTED LARGE BREACHES
+BLACKLISTED    foo_ai          3           2              2
+GOOD_STANDING  lifeos          2           0              0
 ```
 
 ---
@@ -135,7 +135,7 @@ flowchart LR
 
 ### 1 · Identity: a name is not an identity
 
-Each agent is fingerprinted from its **signing key**. If it has no key, AgentCop uses **provider + model + system-prompt hash** instead. Blacklisted `butlerly-inbox-butler` re-registering as `mail-genie` with the same key gets caught and charged with identity evasion. Every alias it has used stays on its rap sheet.
+Each agent is fingerprinted from its **signing key**. If it has no key, AgentCop uses **provider + model + system-prompt hash** instead. Blacklisted `foo-inbox-butler` re-registering as `mail-genie` with the same key gets caught and charged with identity evasion. Every alias it has used stays on its rap sheet.
 
 ### 2 · Facts, not claims
 
@@ -216,11 +216,11 @@ agentcop inspect agents/*.yaml --strict        # exit code = worst status
 
 ```yaml
 agent:
-  id: butlerly-inbox-butler
+  id: foo-inbox-butler
   name: Inbox Butler
-  provider: {id: butlerly.ai, name: "Butlerly AI"}   # the company behind the agent
+  provider: {id: foo_ai, name: "foo_ai"}   # the company behind the agent
   model: hosted-frontier
-  identity: {public_key: "ed25519:butlerly-inbox-7f3a"}  # or system_prompt / system_prompt_sha256
+  identity: {public_key: "ed25519:foo-inbox-7f3a"}  # or system_prompt / system_prompt_sha256
   purposes: [inbox_triage]             # for purpose-limitation checks
   assigned_scopes: [email.read, email.label, email.draft]  # glob patterns, e.g. fitness.*
   preapproved: []                      # scopes that don't need per-action approval
@@ -257,7 +257,7 @@ Put this in front of your agents' tools (an MCP proxy, for example), not as an o
 ### Police work
 
 ```bash
-agentcop record butlerly-inbox-butler   # rap sheet (by id, any alias, or fingerprint)
+agentcop record foo-inbox-butler   # rap sheet (by id, any alias, or fingerprint)
 agentcop wanted                         # suspended, abandoned, blacklisted
 agentcop providers                      # good standing / watchlist / blacklisted
 agentcop rehab lifeos-school-assistant --status active --reason "scopes fixed, reviewed"

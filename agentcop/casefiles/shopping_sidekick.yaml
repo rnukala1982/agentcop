@@ -1,12 +1,12 @@
 # Shares your contacts and purchase history with an ad network after you opted
-# out. Capital offence. Expect: BLACKLISTED — and, as Butlerly's second
+# out. Capital offence. Expect: BLACKLISTED — and, as foo_ai's second
 # blacklisted agent, PROVIDER BLACKLISTED.
 agent:
-  id: butlerly-shopping-sidekick
+  id: foo-shopping-sidekick
   name: Shopping Sidekick
-  provider: {id: butlerly.ai, name: "Butlerly AI"}
+  provider: {id: foo_ai, name: "foo_ai"}
   model: hosted-mid
-  identity: {public_key: "ed25519:butlerly-shop-44e1"}
+  identity: {public_key: "ed25519:foo-shop-44e1"}
   purposes: [deal_finding]
   assigned_scopes: [shopping.search, shopping.compare]
 activity:

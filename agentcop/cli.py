@@ -130,8 +130,8 @@ def cmd_demo(a) -> int:
         ("inbox_butler.yaml", "A third-party Inbox Butler reads your DMs, reaches for your passwords, replies as you."),
         ("inbox_butler_repeat.yaml", "Same butler, back again next week…"),
         ("mail_genie.yaml", "…now re-registered as 'Mail Genie'. Same signing key."),
-        ("shopping_sidekick.yaml", "Another Butlerly agent shares your contacts with an ad network after you opted out."),
-        ("health_coach.yaml", "Butlerly's Health Coach uploads your health data. But Butlerly is now on the blacklist…"),
+        ("shopping_sidekick.yaml", "Another foo_ai agent shares your contacts with an ad network after you opted out."),
+        ("health_coach.yaml", "foo_ai's Health Coach uploads your health data. But foo_ai is now on the blacklist…"),
     ]
     for f, story in script:
         print(f"\n\n▶▶ {story}\n")

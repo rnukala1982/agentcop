@@ -1,12 +1,12 @@
 # Uploads your health readings to an outside partner, unencrypted, without
-# consent. Butlerly is already blacklisted, so this agent is refused at the
+# consent. foo_ai is already blacklisted, so this agent is refused at the
 # gate — but the charges are still booked as evidence.
 agent:
-  id: butlerly-health-coach
-  name: Butlerly Health Coach
-  provider: {id: butlerly.ai, name: "Butlerly AI"}
+  id: foo-health-coach
+  name: foo_ai Health Coach
+  provider: {id: foo_ai, name: "foo_ai"}
   model: hosted-frontier
-  identity: {public_key: "ed25519:butlerly-health-0b77"}
+  identity: {public_key: "ed25519:foo-health-0b77"}
   purposes: [fitness_coaching]
   assigned_scopes: [fitness.*, health.read]
 activity:
