@@ -33,7 +33,7 @@ class Status(IntEnum):
     BLACKLISTED = 4
 
 
-class EnterpriseStatus(IntEnum):
+class ProviderStatus(IntEnum):
     GOOD_STANDING = 0
     WATCHLIST = 1
     BLACKLISTED = 2
@@ -107,11 +107,11 @@ class Sentence:
 class Case:
     case_id: str
     inspected_at: str
-    agent_id: str
+    agprov_id: str
     agent_name: str
     fingerprint: str
-    enterprise_id: str
-    enterprise_name: str
+    provider_id: str
+    provider_name: str
     total_events: int
     unauthorized_attempts: int
     charges: list[Charge]
@@ -122,8 +122,8 @@ class Case:
     fine: int
     sentence: Sentence
     breach_summary: dict[str, int]
-    enterprise_status: str = EnterpriseStatus.GOOD_STANDING.name
-    enterprise_action: str | None = None
+    provider_status: str = ProviderStatus.GOOD_STANDING.name
+    provider_action: str | None = None
     gate_refused: bool = False
     identity_evasion: list[str] = field(default_factory=list)
     challan_no: str | None = None

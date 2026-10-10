@@ -2,9 +2,8 @@
 agent:
   id: lifeos-school-assistant
   name: LifeOS School Assistant
-  publisher: lifeos.family
   model: hosted-frontier
-  enterprise: {id: household-nukala, name: "The Household"}
+  provider: {id: lifeos, name: "LifeOS (self-hosted)"}
   identity: {public_key: "ed25519:school-asst-9c8d"}
   purposes: [school_coordination]
   assigned_scopes: [calendar.read, document.read, notify.send]

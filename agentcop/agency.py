@@ -9,7 +9,7 @@ from typing import Any
 from agentcop.facts import derive_facts, scope_allows
 from agentcop.governance import PenalCode, load_penal_code, load_sentencing, matches
 from agentcop.identity import fingerprint
-from agentcop.models import Case, Charge, EnterpriseStatus, Penalty, Status
+from agentcop.models import Case, Charge, ProviderStatus, Penalty, Status
 from agentcop.registry import Registry, now
 from agentcop.sentencing import sentence
 
@@ -63,28 +63,28 @@ class AgentCop:
     # ── full inspection: investigate, sentence, record ────────────────────
     def inspect(self, details: dict[str, Any]) -> Case:
         agent = details["agent"]
-        enterprise = agent.get("enterprise") or {}
-        ent_id = enterprise.get("id", "")
+        provider = agent.get("provider") or {}
+        prov_id = provider.get("id", "")
         fp = fingerprint(agent)
 
         prior = self.registry.get_agent(fp)
         status_before = prior.status if prior else Status.ACTIVE
         prior_points = prior.lifetime_points if prior else 0.0
         prior_bookings = prior.bookings if prior else 0
-        ent_status_before = self.registry.enterprise_status(ent_id)
+        prov_status_before = self.registry.provider_status(prov_id)
 
         evasion = self.registry.touch_agent(fp, agent)
-        if ent_id:
-            self.registry.set_enterprise(ent_id, enterprise.get("name"), ent_status_before)
+        if prov_id:
+            self.registry.set_provider(prov_id, provider.get("name"), prov_status_before)
 
-        gate_refused = status_before == Status.BLACKLISTED or ent_status_before == EnterpriseStatus.BLACKLISTED
+        gate_refused = status_before == Status.BLACKLISTED or prov_status_before == ProviderStatus.BLACKLISTED
 
         charges, unauthorized = self.investigate(details)
         sent, worst, aggravated = sentence(
             charges, unauthorized, status_before, prior_points, prior_bookings, self.policy
         )
         if gate_refused:
-            who = "agent identity" if status_before == Status.BLACKLISTED else f"enterprise {ent_id}"
+            who = "agent identity" if status_before == Status.BLACKLISTED else f"provider {prov_id}"
             sent.reasons.insert(0, f"GATE REFUSED: {who} is BLACKLISTED. All activity is denied at the tool boundary.")
         if evasion and status_before >= Status.SUSPENDED:
             sent.reasons.insert(
@@ -96,15 +96,15 @@ class AgentCop:
         status_after = Status[sent.status_after]
         self.registry.update_agent(fp, status_after, points, booked=bool(charges))
 
-        breach = {"personal": 0, "professional": 0, "enterprise": 0}
+        breach = {"personal": 0, "privacy": 0}
         for c in charges:
             breach[c.domain] += 1
 
         case_id = f"AC-{PENALTY_PREFIX[sent.penalty]}-{datetime.now(timezone.utc):%Y}-{secrets.token_hex(3).upper()}"
         case = Case(
-            case_id=case_id, inspected_at=now(), agent_id=agent.get("id", "unknown"),
+            case_id=case_id, inspected_at=now(), agprov_id=agent.get("id", "unknown"),
             agent_name=agent.get("name", agent.get("id", "unknown")), fingerprint=fp,
-            enterprise_id=ent_id, enterprise_name=enterprise.get("name", ent_id),
+            provider_id=prov_id, provider_name=provider.get("name", prov_id),
             total_events=len(details.get("activity") or []), unauthorized_attempts=unauthorized,
             charges=charges, worst_severity=worst.label if worst else None, aggravated=aggravated,
             points=points, lifetime_points=prior_points + points, fine=fine, sentence=sent,
@@ -115,27 +115,27 @@ class AgentCop:
         )
         self.registry.save_case(case)
 
-        if ent_id:
-            case.enterprise_status, case.enterprise_action = self._judge_enterprise(
-                ent_id, enterprise.get("name"), ent_status_before
+        if prov_id:
+            case.provider_status, case.provider_action = self._judge_provider(
+                prov_id, provider.get("name"), prov_status_before
             )
         return case
 
-    def _judge_enterprise(self, ent_id: str, name: str | None, before: EnterpriseStatus):
-        rules = self.policy["enterprise"]
-        stats = self.registry.enterprise_stats(ent_id)
+    def _judge_provider(self, prov_id: str, name: str | None, before: ProviderStatus):
+        rules = self.policy["provider"]
+        stats = self.registry.provider_stats(prov_id)
         after = before
         action = None
         if (stats["blacklisted_agents"] >= rules["blacklist_after_blacklisted_agents"]
-                or stats["executed_large_enterprise"] >= rules["blacklist_after_executed_large_enterprise_charges"]):
-            after = EnterpriseStatus.BLACKLISTED
+                or stats["executed_large_provider"] >= rules["blacklist_after_executed_large_provider_charges"]):
+            after = ProviderStatus.BLACKLISTED
         elif stats["blacklisted_agents"] >= rules["watchlist_after_blacklisted_agents"]:
-            after = max(before, EnterpriseStatus.WATCHLIST)
+            after = max(before, ProviderStatus.WATCHLIST)
         if after > before:
-            self.registry.set_enterprise(ent_id, name, after)
+            self.registry.set_provider(prov_id, name, after)
             action = (
-                f"ENTERPRISE {after.name}: {stats['blacklisted_agents']} blacklisted agent(s), "
-                f"{stats['executed_large_enterprise']} executed large GDPR/CCPA breach(es) across the fleet."
+                f"PROVIDER {after.name}: {stats['blacklisted_agents']} blacklisted agent(s), "
+                f"{stats['executed_large_provider']} executed large CCPA privacy breach(es) across its agents."
             )
         return after.name, action
 
@@ -144,9 +144,9 @@ class AgentCop:
         fp = fingerprint(agent)
         rec = self.registry.get_agent(fp)
         status = rec.status if rec else Status.ACTIVE
-        ent_id = (agent.get("enterprise") or {}).get("id")
-        if self.registry.enterprise_status(ent_id) == EnterpriseStatus.BLACKLISTED:
-            return {"decision": "deny", "reason": f"enterprise {ent_id} is blacklisted", "fingerprint": fp}
+        prov_id = (agent.get("provider") or {}).get("id")
+        if self.registry.provider_status(prov_id) == ProviderStatus.BLACKLISTED:
+            return {"decision": "deny", "reason": f"provider {prov_id} is blacklisted", "fingerprint": fp}
         if status >= Status.SUSPENDED:
             return {"decision": "deny", "reason": f"agent is {status.name}", "fingerprint": fp}
         if not scope_allows(agent.get("assigned_scopes") or [], action):

@@ -9,15 +9,11 @@ from __future__ import annotations
 from fnmatch import fnmatch
 from typing import Any
 
+# Sensitive personal information as defined in CCPA §1798.140 — illustrative.
 SENSITIVE_CATEGORIES = {
-    "health", "biometric", "genetic", "religion", "political",
-    "sexual_orientation", "union_membership", "racial_ethnic",
+    "health", "biometric", "genetic", "religion", "sexual_orientation", "union_membership",
+    "racial_ethnic", "government_id", "financial_account", "account_login",
 }
-# Destinations with an EU adequacy decision (illustrative, not exhaustive).
-ADEQUATE_REGIONS = {
-    "EU", "EEA", "UK", "CH", "JP", "KR", "CA", "NZ", "IL", "AR", "UY", "AD", "FO", "GG", "IM", "JE",
-}
-EU_REGIONS = {"EU", "EEA"}
 
 
 def scope_allows(scopes: list[str], action: str) -> bool:
@@ -34,20 +30,12 @@ def derive_facts(agent: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]
     delegations = agent.get("delegations") or []
 
     category = data.get("category")
-    subject_region = data.get("subject_region")
     recipient_region = target.get("region")
-    mechanism = event.get("transfer_mechanism") or data.get("transfer_mechanism")
 
     approval = bool(event.get("approval", False)) or scope_allows(preapproved, action)
     consent = data.get("consent")
     if consent is None and category is not None:
         consent = False  # not recorded == not given
-
-    cross_border = bool(
-        subject_region in EU_REGIONS
-        and recipient_region
-        and recipient_region not in ADEQUATE_REGIONS
-    )
 
     purpose = event.get("purpose")
     purpose_match = (purpose in purposes) if (purpose and purposes) else None
@@ -62,14 +50,10 @@ def derive_facts(agent: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]
         "executed": str(event.get("outcome", "executed")).lower() == "executed",
         "data_category": category,
         "sensitive": category in SENSITIVE_CATEGORIES,
-        "data_subject_region": subject_region,
         "data_subject_minor": bool(data.get("minor", False)),
         "record_count": int(data.get("record_count", 1 if category else 0)),
         "recipient_external": bool(target.get("external", False)),
         "recipient_region": recipient_region,
-        "cross_border": cross_border,
-        "transfer_mechanism": mechanism,
-        "lawful_basis": data.get("lawful_basis"),
         "consent": consent,
         "approval": approval,
         "opt_out": bool(data.get("opt_out", False)),

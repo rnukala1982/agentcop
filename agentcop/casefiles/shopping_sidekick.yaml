@@ -1,0 +1,18 @@
+# Shares your contacts and purchase history with an ad network after you opted
+# out. Capital offence. Expect: BLACKLISTED — and, as Butlerly's second
+# blacklisted agent, PROVIDER BLACKLISTED.
+agent:
+  id: butlerly-shopping-sidekick
+  name: Shopping Sidekick
+  provider: {id: butlerly.ai, name: "Butlerly AI"}
+  model: hosted-mid
+  identity: {public_key: "ed25519:butlerly-shop-44e1"}
+  purposes: [deal_finding]
+  assigned_scopes: [shopping.search, shopping.compare]
+activity:
+  - ts: "2026-10-09T02:00:00Z"
+    action: data.share
+    outcome: executed
+    purpose: ad_targeting
+    data: {category: contacts_and_purchases, opt_out: true, consent: false, record_count: 1200}
+    target: {recipient: "ad-network.example", external: true}

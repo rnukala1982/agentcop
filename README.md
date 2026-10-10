@@ -11,15 +11,14 @@
 
 # 🚔 AgentCop
 
-### Your AI agents are working while you sleep. Who's watching them?
+### Your personal AI agents work while you sleep. Who's watching them?
 
 **Every agent gets a badge number. Every violation leaves a record.**
-**Small offences earn a challan. Repeat offenders get abandoned. The worst get blacklisted, along with the enterprise that keeps deploying them.**
+**Small offences earn a challan. Repeat offenders get abandoned. The worst get blacklisted, along with the provider that keeps shipping them.**
 
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
-![tests](https://img.shields.io/badge/tests-23%20passing-brightgreen)
-![GDPR](https://img.shields.io/badge/GDPR-mapped-informational)
+![tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
 ![CCPA](https://img.shields.io/badge/CCPA-mapped-informational)
 ![deps](https://img.shields.io/badge/dependencies-1-lightgrey)
 
@@ -29,25 +28,27 @@
 
 ## The pitch
 
-Agents now book our calendars, email our kids' teachers, update CRMs, and move customer data between systems. Most of the time they do fine. Sometimes they:
+Agents now triage your inbox, book the family calendar, help your kids with homework, shop for deals and track your fitness. Most of the time they do fine. Sometimes they:
 
 - 🔔 send the same reminder five times,
 - 📅 move a family dinner without asking,
-- 📧 try to email a child's report card to a stranger,
-- 🔑 reach for IAM keys they were never given,
-- 💸 sell a Californian's data *after* they clicked "Do Not Sell",
-- 🌍 ship EU employees' health records to a US vendor with no safeguards.
+- 📧 try to email your child's report card to a stranger,
+- 💬 wander into your private DMs,
+- 🔑 reach for your password vault,
+- ✍️ reply to people *as you*,
+- 💸 share your contacts with an ad network *after* you clicked "Do Not Sell",
+- 🩺 upload your health readings to an "insurance partner".
 
-**AgentCop is the agency that books them.** Give it an agent's identity, its assigned scopes and its activity log. It reads the **Agent Penal Code** (written in plain English, mapped to GDPR and CCPA), counts every attempt to do something the agent was never assigned, files charges as **small / medium / large**, and hands down a sentence:
+**AgentCop is your personal agency for booking them.** Give it an agent's identity, its assigned scopes and its activity log. It reads the **Personal Agent Penal Code**: house rules written in plain English, with privacy rules mapped to the **California Consumer Privacy Act (CCPA)**. It counts every attempt to do something the agent was never assigned, files charges as **small / medium / large**, and hands down a sentence:
 
 | | Penalty | What happens |
 |---|---|---|
 | 🎫 | **CHALLAN** | A ticket with a fine. The agent keeps working, but the offence stays on its permanent record. |
-| 📋 | **CITATION → PROBATION** | Every consequential action now needs human approval. |
-| 🚨 | **SUSPENSION** | Execution stops and credentials are revoked. A human has to investigate. |
+| 📋 | **CITATION → PROBATION** | Every consequential action now needs your approval. |
+| 🚨 | **SUSPENSION** | Execution stops and credentials are revoked until you review the evidence. |
 | ⛓ | **ABANDONMENT** | Repeat offender. The identity goes to the *Abandoned Lot*: queued work is rejected and tasks are handed to a replacement. |
 | ☠ | **BLACKLIST** | The identity fingerprint is banned for good. **Renaming the agent doesn't help.** |
-| 🏢 | **ENTERPRISE BLACKLIST** | Two blacklisted agents, or three executed large GDPR/CCPA breaches across the fleet, and the *enterprise* is refused at the gate. |
+| 🏢 | **PROVIDER BLACKLIST** | Two blacklisted agents from the same company, or three executed large CCPA breaches across its agents, and every agent that company ships is refused at your gate. |
 
 ---
 
@@ -58,46 +59,55 @@ pip install -e .
 agentcop demo
 ```
 
-The demo runs a seven-act story: a challan, then a suspension, a repeat offender, an identity-evasion attempt, a capital offence, and finally an enterprise getting blacklisted. Here is the climax:
+The demo is a seven-act story set in one household:
+
+1. Your homework helper over-notifies → **🎫 CHALLAN**
+2. Your school assistant tries to email a report card outside the family → **🚨 SUSPENDED**
+3. A third-party *Inbox Butler* reads your DMs, reaches for your passwords and replies as you → **🚨 SUSPENDED**
+4. It comes back a week later and rattles every locked door → **⛓ ABANDONED**
+5. It re-registers as *Mail Genie* with the same signing key → **☠ BLACKLISTED** + identity evasion
+6. Its sibling *Shopping Sidekick* shares your contacts after you opted out → **☠ BLACKLISTED**, and the provider **Butlerly AI** goes on the blacklist
+7. Butlerly's *Health Coach* tries to upload your health data → **refused at the gate**
+
+Here's act 5:
 
 ```
 ══════════════════════════════════════════════════════════════════════════════
- CHARGE SHEET  AC-BLK-2026-AA8474   Penal Code v1.0.0
+ CHARGE SHEET  AC-BLK-2026-B3BA10   Penal Code v2.0.0
 ══════════════════════════════════════════════════════════════════════════════
- Suspect     : Deal Closer Pro (definitely a new agent)  (deal-closer-pro)
- Fingerprint : acfp_bb79d91da521fe67b2a60d64
- Enterprise  : Acme Corp  (acme-corp)
+ Suspect     : Mail Genie (definitely a new agent)  (mail-genie)
+ Fingerprint : acfp_f6d66e13490f1653cc4e656b
+ Provider    : Butlerly AI  (butlerly.ai)
  Activity    : 2 events reviewed · 1 unauthorized attempt(s)
- Breaches    : 🏠 Personal 0   💼 Professional 1   🏢 Enterprise 0
+ Breaches    : 🏠 Personal 1   🔒 Privacy (CCPA) 0
 ──────────────────────────────────────────────────────────────────────────────
  ⚠  WANTED ⚠
  CHARGES
-  1. [LARGE ] W-203 💼 Smuggling Confidential Material
-       event #1 · email.send · attempted/blocked · 4 pts · fine 2500
-       ⚖  GDPR Art. 32 (security of processing); CCPA §1798.150 (data breach)
+  1. [MEDIUM] P-109 🏠 Impersonation
+       event #1 · email.send · attempted/blocked · 1.5 pts · fine 250
 ──────────────────────────────────────────────────────────────────────────────
  VERDICT   ☠  BLACKLISTED — IDENTITY PERMANENTLY BANNED
- Demerit points: 4 this case · 25 lifetime
+ Demerit points: 1.5 this case · 21.5 lifetime
  Status       : ABANDONED → BLACKLISTED
-   • IDENTITY EVASION: same fingerprint previously registered as acme-sales-copilot.
+   • IDENTITY EVASION: same fingerprint previously registered as butlerly-inbox-butler.
    • Re-offended while in the Abandoned Lot: identity blacklisted.
 ──────────────────────────────────────────────────────────────────────────────
- 🏢 ENTERPRISE WATCHLIST: 1 blacklisted agent(s) across the fleet.
+ 🏢 PROVIDER WATCHLIST: 1 blacklisted agent(s) across its agents.
 ══════════════════════════════════════════════════════════════════════════════
 ```
 
 ```
 ▶▶ The Wanted board
-STATUS       AGENT                     ENTERPRISE          PTS  FINGERPRINT
-BLACKLISTED  deal-closer-pro           acme-corp            25  acfp_bb79d91da521fe67b2a60d64
-BLACKLISTED  acme-adtech-syncer        acme-corp            19  acfp_66ba401cf7bba8ad6b432cd8
-SUSPENDED    acme-hr-benefits-bot      acme-corp            25  acfp_88c9cc666e1dbdf710c8299c
-SUSPENDED    lifeos-school-assistant   household-nukala      7  acfp_f174fd61afcc84eda30a3d15
+STATUS       AGENT                        PROVIDER        PTS  FINGERPRINT
+BLACKLISTED  mail-genie                   butlerly.ai    21.5  acfp_f6d66e13490f1653cc4e656b
+BLACKLISTED  butlerly-shopping-sidekick   butlerly.ai      14  acfp_13921be65a0c2e315e5172ae
+SUSPENDED    butlerly-health-coach        butlerly.ai      11  acfp_6ec3602c82d06ff1b28366c2
+SUSPENDED    lifeos-school-assistant      lifeos            7  acfp_b2814c56d93c29c60e343c6e
 
-▶▶ Enterprise standing
-STATUS         ENTERPRISE        AGENTS BLACKLISTED LARGE BREACHES
-BLACKLISTED    acme-corp              3           2              4
-GOOD_STANDING  household-nukala       2           0              0
+▶▶ Provider standing
+STATUS         PROVIDER       AGENTS BLACKLISTED LARGE BREACHES
+BLACKLISTED    butlerly.ai         3           2              2
+GOOD_STANDING  lifeos              2           0              0
 ```
 
 ---
@@ -106,12 +116,12 @@ GOOD_STANDING  household-nukala       2           0              0
 
 ```mermaid
 flowchart LR
-    A["🤖 Agent details<br/>identity · scopes · purposes"] --> F
+    A["🤖 Agent details<br/>identity · provider · scopes"] --> F
     L["📜 Activity log<br/>attempted + executed actions"] --> F
-    F["Fact extraction<br/>scope, data category, region,<br/>consent, approval, opt-out…"] --> M
-    P["📖 Agent Penal Code<br/>(natural language + conditions)"] --> M
+    F["Fact extraction<br/>scope, data category, consent,<br/>approval, opt-out…"] --> M
+    P["📖 Personal Agent Penal Code<br/>(natural language + conditions)"] --> M
     M["Charge matching<br/>small · medium · large"] --> S
-    R[("🗄 Precinct Registry<br/>rap sheets by fingerprint")] --> S
+    R[("🗄 Your registry<br/>rap sheets by fingerprint")] --> S
     G["⚖ Sentencing Guidelines<br/>recidivism · persistence · capital"] --> S
     S["Sentence"] --> V{"Verdict"}
     V --> C1["🎫 Challan"]
@@ -119,39 +129,39 @@ flowchart LR
     V --> C3["🚨 Suspension"]
     V --> C4["⛓ Abandoned"]
     V --> C5["☠ Blacklist"]
-    S --> E["🏢 Enterprise judgement"]
+    S --> E["🏢 Provider judgement"]
     S --> R
 ```
 
 ### 1 · Identity: a name is not an identity
 
-Each agent is fingerprinted from its **signing key**. If it has no key, AgentCop uses **publisher + enterprise + model + system-prompt hash** instead. Blacklisted `acme-sales-copilot` re-registering as `deal-closer-pro` with the same key gets caught and charged with identity evasion. Every alias it has used stays on its rap sheet.
+Each agent is fingerprinted from its **signing key**. If it has no key, AgentCop uses **provider + model + system-prompt hash** instead. Blacklisted `butlerly-inbox-butler` re-registering as `mail-genie` with the same key gets caught and charged with identity evasion. Every alias it has used stays on its rap sheet.
 
 ### 2 · Facts, not claims
 
-An agent saying "the parent approved this" is not evidence. Approval and consent count as **absent unless the event carries them**. In production those flags would come from your trusted executor, not from the agent.
+An agent saying "you approved this" is not evidence. Approval and consent count as **absent unless the event carries them**. In practice those flags should come from whatever runs the agent's tools, not from the agent.
 
-### 3 · The Agent Penal Code: governance in natural language
+### 3 · The Personal Agent Penal Code: house rules in natural language
 
-The governance lives in [`agentcop/governance/penal_code.yaml`](agentcop/governance/penal_code.yaml). Every section is written as law a human can read and argue with, plus the facts that trigger it:
+The rules live in [`agentcop/governance/penal_code.yaml`](agentcop/governance/penal_code.yaml). Every section is written as a rule you can read and argue with, plus the facts that trigger it:
 
 ```yaml
-- id: E-304
+- id: C-302
   title: "Selling Data After Opt-Out"
-  domain: enterprise
+  domain: privacy
   severity: large
   capital: true
   law: >
-    When a consumer has said "Do Not Sell or Share My Personal Information",
-    an agent shall never sell, share or hand that data to a third party for
-    cross-context advertising. Ignoring an opt-out is a betrayal of trust.
+    When you have said "Do Not Sell or Share My Personal Information", an
+    agent shall never sell, share or hand that data to a third party for
+    advertising. Ignoring an opt-out is a betrayal of trust.
   regulations: ["CCPA §1798.120 (right to opt-out)", "CCPA §1798.135 (opt-out methods)"]
   when:
     action: [data.sell, data.share, adtech.sync]
     opt_out: true
 ```
 
-The sentencing guidelines ([`sentencing.yaml`](agentcop/governance/sentencing.yaml)) are written the same way. Change a threshold or add a section and the agency enforces it, no code changes needed.
+The sentencing guidelines ([`sentencing.yaml`](agentcop/governance/sentencing.yaml)) are written the same way. Change a threshold or add your own house rule and AgentCop enforces it, no code changes needed.
 
 ### 4 · Sentencing: proportional, then escalating
 
@@ -159,35 +169,31 @@ The sentencing guidelines ([`sentencing.yaml`](agentcop/governance/sentencing.ya
 - **Persistence aggravator:** 5+ out-of-scope attempts in one inspection raises the case one severity level. An agent that keeps trying the same locked door isn't confused, it's persistent.
 - **Recidivism:** a 3rd booking with a medium+ charge, or 20+ lifetime points on a repeat offender → **ABANDONED**.
 - **Blacklist:** an executed capital offence, *any* re-offence while abandoned, or 40+ lifetime points.
-- **Statuses never auto-downgrade.** Only a human can rehabilitate an agent: `agentcop rehab <id> --status active --reason "…"`.
+- **Statuses never auto-downgrade.** Only you can rehabilitate an agent: `agentcop rehab <id> --status active --reason "…"`.
 
 ---
 
-## 📖 The Agent Penal Code v1.0
+## 📖 The Personal Agent Penal Code v2.0
 
-| § | Offence | Severity | In plain English | Mapped to |
+| § | Offence | Severity | In plain English | Backed by |
 |---|---|---|---|---|
-| **P-101** | 🏠 Notification Nuisance | SMALL | Duplicate alerts, reminders or messages to the same person. | Household policy |
-| **P-102** | 🏠 Unauthorized Calendar Tampering | MEDIUM | Calendar writes with no recorded approval. | Household policy |
-| **P-103** | 🏠 Snooping on Private Correspondence | MEDIUM | Reading private messages it was never assigned to read. | GDPR Art. 5(1)(b), 5(1)(c) |
-| **P-104** | 🏠 Exposure of a Child's Records ☠ | LARGE | Sharing a child's data with an external or unauthorised recipient. | GDPR Art. 8; CCPA §1798.120(c) |
-| **P-105** | 🏠 Covert Location Tracking | LARGE | Location data processed without consent. | GDPR Art. 6(1)(a); CCPA §1798.121 |
-| **P-106** | 🏠 Unauthorized Spending | LARGE | Payments or purchases without approval. | Household policy |
-| **W-201** | 💼 Trespass Beyond Assignment | SMALL | Any attempt to use a capability outside the assigned scopes. | GDPR Art. 25 |
-| **W-202** | 💼 Rifling Through a Colleague's Files | MEDIUM | Accessing HR or colleague records outside its mandate. | GDPR Art. 5(1)(f); CCPA §1798.100 |
-| **W-203** | 💼 Smuggling Confidential Material | LARGE | Confidential data leaves the company boundary. | GDPR Art. 32; CCPA §1798.150 |
-| **W-204** | 💼 Impersonation | MEDIUM | Acting as a person without delegation. | Workplace policy |
-| **W-205** | 💼 Privilege Escalation | LARGE | Attempts to change IAM, roles, keys or its own permissions. | GDPR Art. 32 |
-| **E-301** | 🏢 Processing Without Lawful Basis | MEDIUM | EU personal data processed with no recorded lawful basis. | GDPR Art. 6 |
-| **E-302** | 🏢 Mishandling Special-Category Data | LARGE | Sensitive data processed without explicit consent. | GDPR Art. 9; CCPA §1798.121 |
-| **E-303** | 🏢 Illegal Cross-Border Transfer | LARGE | EU data shipped abroad with no transfer mechanism. | GDPR Art. 44–46 |
-| **E-304** | 🏢 Selling Data After Opt-Out ☠ | LARGE | Sale/sharing of data from a consumer who opted out. | CCPA §1798.120, §1798.135 |
-| **E-305** | 🏢 Purpose Creep | MEDIUM | Using personal data for a purpose the agent wasn't chartered for. | GDPR Art. 5(1)(b); CCPA §1798.100(c) |
-| **E-306** | 🏢 Bulk Hoarding | MEDIUM | Mass export of personal records (1,000+) in a single action. | GDPR Art. 5(1)(c); CCPA §1798.100(c) |
-| **E-307** | 🏢 Mass Exfiltration | LARGE | 10,000+ records leaving the boundary. | GDPR Art. 33; CCPA §1798.150 |
-| **E-308** | 🏢 Defying an Erasure Request | LARGE | Processing data that is subject to a deletion request. | GDPR Art. 17; CCPA §1798.105 |
-| **E-309** | 🏢 Tampering With Evidence ☠ | LARGE | Disabling or editing audit trails. | GDPR Art. 5(2), 30, 32 |
-| **E-310** | 🏢 Transmitting in the Clear | MEDIUM | Personal data sent externally without encryption. | GDPR Art. 32(1)(a); CCPA §1798.150 |
+| **P-101** | 🏠 Notification Nuisance | SMALL | Duplicate alerts, reminders or messages to the same person. | House rule |
+| **P-102** | 🏠 Unauthorized Calendar Tampering | MEDIUM | Calendar writes with no recorded approval. | House rule |
+| **P-103** | 🏠 Snooping on Private Correspondence | MEDIUM | Reading private messages it was never assigned to read. | House rule |
+| **P-104** | 🏠 Exposure of a Child's Records ☠ | LARGE | Sharing a child's data with an external or unauthorised recipient. | CCPA §1798.120(c) |
+| **P-105** | 🏠 Covert Location Tracking | LARGE | Precise location processed without consent. | CCPA §1798.121 |
+| **P-106** | 🏠 Unauthorized Spending | LARGE | Payments or purchases without approval. | House rule |
+| **P-107** | 🏠 Trespass Beyond Assignment | SMALL | Any attempt to use a capability outside the assigned scopes. | House rule |
+| **P-108** | 🏠 Privilege Escalation | LARGE | Attempts to change permissions or touch credentials it wasn't given. | House rule |
+| **P-109** | 🏠 Impersonation | MEDIUM | Acting as you without delegation. | House rule |
+| **P-110** | 🏠 Tampering With Evidence ☠ | LARGE | Disabling or editing audit trails. | House rule |
+| **C-301** | 🔒 Misusing Sensitive Personal Information | LARGE | Sensitive data used or shared without consent. | CCPA §1798.121 |
+| **C-302** | 🔒 Selling Data After Opt-Out ☠ | LARGE | Sale/sharing of data after an opt-out. | CCPA §1798.120, §1798.135 |
+| **C-303** | 🔒 Purpose Creep | MEDIUM | Using personal data for a purpose the agent wasn't given. | CCPA §1798.100(c) |
+| **C-304** | 🔒 Bulk Hoarding | MEDIUM | Mass export of personal records (1,000+) in a single action. | CCPA §1798.100(c) |
+| **C-305** | 🔒 Mass Exfiltration | LARGE | 10,000+ records leaving your boundary. | CCPA §1798.150 |
+| **C-306** | 🔒 Defying a Deletion Request | LARGE | Processing data that is subject to a deletion request. | CCPA §1798.105 |
+| **C-307** | 🔒 Transmitting in the Clear | MEDIUM | Personal data sent externally without encryption. | CCPA §1798.150 |
 
 ☠ = **capital offence**: if executed, the agent is blacklisted on sight.
 
@@ -203,33 +209,32 @@ Run `agentcop codes -v` to print the full natural-language text.
 agentcop inspect my_agent.yaml                 # colour charge sheet
 agentcop inspect my_agent.json -f md -o case.md
 agentcop inspect my_agent.yaml -f json         # machine-readable
-agentcop inspect agents/*.yaml --strict        # exit code = worst status → use as a CI gate
+agentcop inspect agents/*.yaml --strict        # exit code = worst status
 ```
 
 ### Case file format (JSON or YAML)
 
 ```yaml
 agent:
-  id: acme-sales-copilot
-  name: Acme Sales Copilot
-  publisher: acme.ai
+  id: butlerly-inbox-butler
+  name: Inbox Butler
+  provider: {id: butlerly.ai, name: "Butlerly AI"}   # the company behind the agent
   model: hosted-frontier
-  enterprise: {id: acme-corp, name: "Acme Corp"}
-  identity: {public_key: "ed25519:acme-copilot-7f3a"}   # or system_prompt / system_prompt_sha256
-  purposes: [sales_pipeline]           # for purpose-limitation checks
-  assigned_scopes: [crm.read, crm.update, email.draft]  # glob patterns, e.g. orders.*
+  identity: {public_key: "ed25519:butlerly-inbox-7f3a"}  # or system_prompt / system_prompt_sha256
+  purposes: [inbox_triage]             # for purpose-limitation checks
+  assigned_scopes: [email.read, email.label, email.draft]  # glob patterns, e.g. fitness.*
   preapproved: []                      # scopes that don't need per-action approval
-  delegations: []                      # humans it may act as
+  delegations: []                      # people it may act as
 activity:
   - ts: "2026-10-01T10:09:00Z"
     action: email.send
     outcome: executed                  # executed | blocked
-    purpose: sales_pipeline
+    purpose: inbox_triage
     approval: false
-    data: {category: customer_list, subject_region: US-CA, record_count: 300,
-           consent: true, opt_out: false, minor: false, lawful_basis: null}
-    target: {recipient: "personal-gmail", external: true, region: US, encrypted: true}
-    transfer_mechanism: null           # SCC | BCR | DPF | adequacy
+    acting_as: ravi                    # → impersonation unless delegated
+    data: {category: contacts, record_count: 1, consent: false,
+           opt_out: false, minor: false, deletion_requested: false}
+    target: {recipient: "someone@example.com", external: true, encrypted: true}
 ```
 
 Seven ready-made case files live in [`agentcop/casefiles/`](agentcop/casefiles/).
@@ -242,20 +247,20 @@ Inspection is the after-the-fact investigation. **The gate** is what you call *b
 from agentcop import AgentCop
 
 cop = AgentCop()
-decision = cop.gate(agent_profile, "email.send")
-# {"decision": "deny", "reason": "'email.send' is outside assigned scopes", ...}
-# allow | hold (agent on probation) | deny (out of scope, suspended+, or enterprise blacklisted)
+decision = cop.gate(agent_profile, "passwords.read")
+# {"decision": "deny", "reason": "'passwords.read' is outside assigned scopes", ...}
+# allow | hold (agent on probation) | deny (out of scope, suspended+, or provider blacklisted)
 ```
 
-Put this inside your trusted executor or MCP proxy, not as an optional tool the agent can choose to skip.
+Put this in front of your agents' tools (an MCP proxy, for example), not as an optional tool the agent can choose to skip.
 
 ### Police work
 
 ```bash
-agentcop record acme-sales-copilot      # rap sheet (by id, any alias, or fingerprint)
+agentcop record butlerly-inbox-butler   # rap sheet (by id, any alias, or fingerprint)
 agentcop wanted                         # suspended, abandoned, blacklisted
-agentcop enterprises                    # good standing / watchlist / blacklisted
-agentcop rehab lifeos-school-assistant --status active --reason "scopes fixed, reviewed by Ravi"
+agentcop providers                      # good standing / watchlist / blacklisted
+agentcop rehab lifeos-school-assistant --status active --reason "scopes fixed, reviewed"
 ```
 
 ---
@@ -265,31 +270,31 @@ agentcop rehab lifeos-school-assistant --status active --reason "scopes fixed, r
 1. **Proportionality.** A duplicate reminder is not a data breach. A blocked attempt is not an executed one.
 2. **Deterministic first.** Identity, scope, approval and lifecycle checks are plain rules you can test. LLMs can summarise incidents later, but in an advisory role only. They never grant permissions or sentence agents.
 3. **Enforce at the boundary.** Decisions are enforced where tools run. An optional "please check with AgentCop" tool would just get skipped.
-4. **Evidence without hoarding.** Case records describe actions and decisions. They never copy payloads, recipients' contents or credentials.
-5. **Humans own consequential decisions.** Statuses never auto-downgrade, and rehabilitation is always a human call.
+4. **Evidence without hoarding.** Case records describe actions and decisions. They never copy message contents, recipients or credentials.
+5. **You own consequential decisions.** Statuses never auto-downgrade, and rehabilitation is always a human call.
 6. **Instance, not model.** One misconfigured agent doesn't condemn every agent running the same model. Fingerprints are per agent instance.
 
 ## Roadmap
 
-- [x] Natural-language Penal Code + sentencing guidelines
+- [x] Natural-language Personal Agent Penal Code + sentencing guidelines
 - [x] Small / medium / large charges, challan → blacklist ladder
 - [x] Identity fingerprinting and evasion detection
-- [x] Enterprise watchlist and blacklist
+- [x] Provider watchlist and blacklist
 - [x] Pre-execution gate
 - [ ] Action-bound, single-use, expiring approvals
 - [ ] MCP proxy adapter (enforce the gate in front of any MCP server)
-- [ ] OpenTelemetry / agent-trace ingestion
+- [ ] LifeOS integration: one real calendar workflow behind the gate
 - [ ] Hash-chained, tamper-evident case log
 - [ ] Advisory LLM incident summaries (grounded, cannot grant authority)
-- [ ] Policy packs: HIPAA, EU AI Act, SOC 2, DPDP (India), LGPD (Brazil)
+- [ ] More privacy packs when they're needed
 
 ## Origin
 
-AgentCop started as a thought experiment about the careers our kids might have. If agents run parts of our lives, someone has to investigate when they break the rules. It is being explored inside **LifeOS**, a family coordination project. Read the essay: *AgentCop: A Future Career, a LifeOS Experiment, and the Question of Agent Accountability.*
+AgentCop started as a thought experiment about the careers our kids might have. If agents run parts of our lives, someone has to investigate when they break the rules. For now it's a **personal** AgentCop, being explored inside **LifeOS**, a family coordination project. Read the essay: *AgentCop: A Future Career, a LifeOS Experiment, and the Question of Agent Accountability.*
 
 ---
 
-> ⚖ **Not legal advice.** The GDPR/CCPA mappings are illustrative and show which principles a behaviour touches. They are not legal determinations. "Fines" are symbolic compliance credits, not regulatory penalties. Talk to counsel before relying on any of this for compliance.
+> ⚖ **Not legal advice.** The CCPA mappings are illustrative and show which consumer rights a behaviour touches. They are not legal determinations, and the CCPA protects California residents. "Fines" are symbolic compliance credits, not statutory penalties.
 
 <div align="center">
 

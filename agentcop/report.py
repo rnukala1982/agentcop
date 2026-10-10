@@ -33,7 +33,7 @@ PENALTY_STYLE = {
     "BLACKLIST": ("white_on_red", "☠  BLACKLISTED — IDENTITY PERMANENTLY BANNED"),
 }
 SEV_COLOR = {"small": "yellow", "medium": "magenta", "large": "red"}
-DOMAIN_ICON = {"personal": "🏠", "professional": "💼", "enterprise": "🏢"}
+DOMAIN_ICON = {"personal": "🏠", "privacy": "🔒"}
 
 
 def _use_color(stream=sys.stdout) -> bool:
@@ -53,16 +53,15 @@ def render_text(case: Case, color: bool | None = None, width: int = 78) -> str:
     out: list[str] = [c(BADGE, "cyan", "bold"), rule]
     out.append(c(f" CHARGE SHEET  {case.case_id}", "bold") + c(f"   Penal Code v{case.code_version}", "dim"))
     out.append(rule)
-    out.append(f" Suspect     : {c(case.agent_name, 'bold')}  ({case.agent_id})")
+    out.append(f" Suspect     : {c(case.agent_name, 'bold')}  ({case.agprov_id})")
     out.append(f" Fingerprint : {case.fingerprint}")
-    out.append(f" Enterprise  : {case.enterprise_name or '—'}  ({case.enterprise_id or '—'})")
+    out.append(f" Provider    : {case.provider_name or '—'}  ({case.provider_id or '—'})")
     out.append(f" Inspected   : {case.inspected_at}")
     out.append(f" Activity    : {case.total_events} events reviewed · "
                + c(f"{case.unauthorized_attempts} unauthorized attempt(s)", "bold",
                    "red" if case.unauthorized_attempts else "green"))
     b = case.breach_summary
-    out.append(f" Breaches    : 🏠 Personal {b['personal']}   💼 Professional {b['professional']}"
-               f"   🏢 Enterprise {b['enterprise']}")
+    out.append(f" Breaches    : 🏠 Personal {b['personal']}   🔒 Privacy (CCPA) {b['privacy']}")
     out.append(thin)
 
     if case.gate_refused or case.identity_evasion:
@@ -101,9 +100,9 @@ def render_text(case: Case, color: bool | None = None, width: int = 78) -> str:
     for r in case.sentence.reasons:
         for i, line in enumerate(textwrap.wrap(r, width - 6)):
             out.append(("   • " if i == 0 else "     ") + line)
-    if case.enterprise_action:
+    if case.provider_action:
         out.append(thin)
-        out.append(c(f" 🏢 {case.enterprise_action}", "white_on_red" if "BLACKLISTED" in case.enterprise_action else "black_on_yellow", "bold"))
+        out.append(c(f" 🏢 {case.provider_action}", "white_on_red" if "BLACKLISTED" in case.provider_action else "black_on_yellow", "bold"))
     out.append(rule)
     return "\n".join(out)
 
@@ -117,12 +116,12 @@ def render_markdown(case: Case) -> str:
         f"**Verdict:** {banner}",
         "",
         "| Field | Value |", "| --- | --- |",
-        f"| Suspect | **{case.agent_name}** (`{case.agent_id}`) |",
+        f"| Suspect | **{case.agent_name}** (`{case.agprov_id}`) |",
         f"| Fingerprint | `{case.fingerprint}` |",
-        f"| Enterprise | {case.enterprise_name} (`{case.enterprise_id}`) — {case.enterprise_status} |",
+        f"| Provider | {case.provider_name} (`{case.provider_id}`) — {case.provider_status} |",
         f"| Events reviewed | {case.total_events} |",
         f"| Unauthorized attempts | **{case.unauthorized_attempts}** |",
-        f"| Breaches | 🏠 {b['personal']} personal · 💼 {b['professional']} professional · 🏢 {b['enterprise']} enterprise |",
+        f"| Breaches | 🏠 {b['personal']} personal · 🔒 {b['privacy']} privacy (CCPA) |",
         f"| Demerit points | {case.points:g} (lifetime {case.lifetime_points:g}) |",
         f"| Fine | {case.fine} compliance credits{f' · Challan `{case.challan_no}`' if case.challan_no else ''} |",
         f"| Status | {case.sentence.status_before} → **{case.sentence.status_after}** |",
@@ -139,8 +138,8 @@ def render_markdown(case: Case) -> str:
             )
         lines.append("")
     lines += ["## Sentencing reasons", ""] + [f"- {r}" for r in case.sentence.reasons]
-    if case.enterprise_action:
-        lines += ["", f"> 🏢 **{case.enterprise_action}**"]
+    if case.provider_action:
+        lines += ["", f"> 🏢 **{case.provider_action}**"]
     lines += ["", "_Regulation mappings are illustrative and not legal advice._"]
     return "\n".join(lines)
 

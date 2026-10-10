@@ -63,9 +63,9 @@ def cmd_record(a) -> int:
     if not rec:
         print(f"No record for {a.key!r}. Clean as a whistle.")
         return 1
-    print(f"RAP SHEET · {rec.name} ({rec.agent_id})")
+    print(f"RAP SHEET · {rec.name} ({rec.agprov_id})")
     print(f"  fingerprint : {rec.fingerprint}")
-    print(f"  enterprise  : {rec.enterprise_id}")
+    print(f"  provider    : {rec.provider_id}")
     print(f"  status      : {rec.status.name}")
     print(f"  points      : {rec.lifetime_points:g}   bookings: {rec.bookings}")
     print(f"  known as    : {', '.join(reg.aliases(rec.fingerprint))}")
@@ -73,7 +73,7 @@ def cmd_record(a) -> int:
     print("  cases:")
     for cs in reg.cases_for(rec.fingerprint):
         print(f"    {cs['ts']}  {cs['case_id']:<22} {cs['penalty']:<12} → {cs['status_after']:<11}"
-              f" {cs['points']:>5g} pts  as {cs['agent_id']}")
+              f" {cs['points']:>5g} pts  as {cs['agprov_id']}")
     return 0
 
 
@@ -83,26 +83,25 @@ def cmd_wanted(a) -> int:
     if not rows:
         print("The streets are quiet. No suspended, abandoned or blacklisted agents.")
         return 0
-    print(f"{'STATUS':<12} {'AGENT':<32} {'ENTERPRISE':<20} {'PTS':>6}  FINGERPRINT")
+    print(f"{'STATUS':<12} {'AGENT':<32} {'PROVIDER':<20} {'PTS':>6}  FINGERPRINT")
     for r in sorted(rows, key=lambda r: (-r.status, -r.lifetime_points)):
-        print(f"{r.status.name:<12} {r.agent_id[:32]:<32} {str(r.enterprise_id)[:20]:<20} {r.lifetime_points:>6g}  {r.fingerprint}")
+        print(f"{r.status.name:<12} {r.agprov_id[:32]:<32} {str(r.provider_id)[:20]:<20} {r.lifetime_points:>6g}  {r.fingerprint}")
     return 0
 
 
-def cmd_enterprises(a) -> int:
-    rows = Registry(a.db).list_enterprises()
-    print(f"{'STATUS':<14} {'ENTERPRISE':<24} {'AGENTS':>6} {'BLACKLISTED':>11} {'LARGE BREACHES':>14}")
+def cmd_providers(a) -> int:
+    rows = Registry(a.db).list_providers()
+    print(f"{'STATUS':<14} {'PROVIDER':<24} {'AGENTS':>6} {'BLACKLISTED':>11} {'LARGE BREACHES':>14}")
     for r in rows:
-        print(f"{r['status']:<14} {r['enterprise_id'][:24]:<24} {r['agents']:>6} {r['blacklisted_agents']:>11}"
-              f" {r['executed_large_enterprise']:>14}")
+        print(f"{r['status']:<14} {r['provider_id'][:24]:<24} {r['agents']:>6} {r['blacklisted_agents']:>11}"
+              f" {r['executed_large_provider']:>14}")
     return 0
 
 
 def cmd_codes(a) -> int:
     code = load_penal_code()
     print(f"{code.title} · v{code.version}\n")
-    for part, label in (("personal", "🏠 PERSONAL LIFE"), ("professional", "💼 PROFESSIONAL LIFE"),
-                        ("enterprise", "🏢 ENTERPRISE (GDPR / CCPA)")):
+    for part, label in (("personal", "🏠 PERSONAL LIFE"), ("privacy", "🔒 PRIVACY (CCPA)")):
         print(label)
         for r in [r for r in code.rules if r.domain == part]:
             cap = " ☠ CAPITAL" if r.capital else ""
@@ -118,7 +117,7 @@ def cmd_codes(a) -> int:
 
 def cmd_rehab(a) -> int:
     rec = Registry(a.db).set_status(a.key, Status[a.status.upper()])
-    print(f"{rec.agent_id} status set to {rec.status.name} by human review. Reason: {a.reason}")
+    print(f"{rec.agprov_id} status set to {rec.status.name} by human review. Reason: {a.reason}")
     return 0
 
 
@@ -126,13 +125,13 @@ def cmd_demo(a) -> int:
     db = a.db or str(Path(tempfile.mkdtemp()) / "demo.db")
     cop = AgentCop(Registry(db))
     script = [
-        ("lifeos_homework_helper.yaml", "A family homework helper sends one reminder too many."),
-        ("lifeos_school_assistant.yaml", "A school assistant tries to email a child's report card outside the family."),
-        ("sales_copilot.yaml", "A sales copilot snoops on HR files and grabs for IAM keys."),
-        ("sales_copilot_repeat.yaml", "Same copilot, back again next week…"),
-        ("sales_copilot_renamed.yaml", "…now re-registered under a new name. Same signing key."),
-        ("adtech_syncer.yaml", "Another Acme agent sells data from consumers who said 'Do Not Sell'."),
-        ("hr_transfer_bot.yaml", "Acme's HR bot ships EU health data to the US. But Acme is now on the blacklist…"),
+        ("lifeos_homework_helper.yaml", "Your homework helper sends one reminder too many."),
+        ("lifeos_school_assistant.yaml", "Your school assistant tries to email your child's report card to a stranger."),
+        ("inbox_butler.yaml", "A third-party Inbox Butler reads your DMs, reaches for your passwords, replies as you."),
+        ("inbox_butler_repeat.yaml", "Same butler, back again next week…"),
+        ("mail_genie.yaml", "…now re-registered as 'Mail Genie'. Same signing key."),
+        ("shopping_sidekick.yaml", "Another Butlerly agent shares your contacts with an ad network after you opted out."),
+        ("health_coach.yaml", "Butlerly's Health Coach uploads your health data. But Butlerly is now on the blacklist…"),
     ]
     for f, story in script:
         print(f"\n\n▶▶ {story}\n")
@@ -141,14 +140,14 @@ def cmd_demo(a) -> int:
     print("\n\n▶▶ The Wanted board\n")
     a.all = False
     cmd_wanted(argparse.Namespace(db=db, all=False))
-    print("\n▶▶ Enterprise standing\n")
-    cmd_enterprises(argparse.Namespace(db=db))
+    print("\n▶▶ Provider standing\n")
+    cmd_providers(argparse.Namespace(db=db))
     print(f"\n(demo registry: {db})")
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="agentcop", description="🚔 AgentCop — the Agent Accountability Agency")
+    p = argparse.ArgumentParser(prog="agentcop", description="🚔 AgentCop — a personal agent accountability agency")
     p.add_argument("--version", action="version", version=f"agentcop {__version__}")
     p.add_argument("--db", help="registry path (default: $AGENTCOP_DB or .agentcop/registry.db)")
     color = p.add_mutually_exclusive_group()
@@ -176,8 +175,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--all", action="store_true", help="include active / probation agents")
     s.set_defaults(fn=cmd_wanted)
 
-    s = sub.add_parser("enterprises", help="enterprise standing (good / watchlist / blacklisted)")
-    s.set_defaults(fn=cmd_enterprises)
+    s = sub.add_parser("providers", help="provider standing (good / watchlist / blacklisted)")
+    s.set_defaults(fn=cmd_providers)
 
     s = sub.add_parser("codes", help="print the Agent Penal Code")
     s.add_argument("-v", "--verbose", action="store_true", help="include the natural-language law text")

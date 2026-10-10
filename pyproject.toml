@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentcop"
 version = "0.1.0"
-description = "The Agent Accountability Agency — challans to blacklists for AI agents that break the rules."
+description = "A personal agent accountability agency — challans to blacklists for AI agents that break your house rules."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [{name = "Ravi Nukala"}]
 dependencies = ["PyYAML>=6.0"]
-keywords = ["ai-agents", "governance", "gdpr", "ccpa", "agent-security", "policy", "compliance", "mcp"]
+keywords = ["ai-agents", "governance", "ccpa", "personal-ai", "agent-security", "policy", "compliance", "mcp"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",

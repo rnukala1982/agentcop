@@ -60,13 +60,13 @@ recidivism:
   blacklist_if_reoffends_while_abandoned: true
   blacklist_on_executed_capital_offence: true
 
-# Corporate liability: when the agents keep going bad, the enterprise answers.
-enterprise:
+# Provider liability: when the agents a company ships keep going bad, the company answers.
+provider:
   watchlist_after_blacklisted_agents: 1
   blacklist_after_blacklisted_agents: 2
-  blacklist_after_executed_large_enterprise_charges: 3
+  blacklist_after_executed_large_provider_charges: 3
   law: >
-    One blacklisted agent puts its enterprise on the watchlist. Two blacklisted
-    agents — or three executed large-severity GDPR/CCPA breaches across its
-    fleet — and the enterprise itself is blacklisted: every agent it registers
-    is refused at the gate until a human regulator lifts the order.
+    One blacklisted agent puts the provider behind it on the watchlist. Two
+    blacklisted agents — or three executed large-severity CCPA privacy breaches
+    across its agents — and the provider itself is blacklisted: every agent it
+    ships is refused at your gate until you personally lift the order.

@@ -37,7 +37,7 @@ def load_penal_code(path: str | Path | None = None) -> PenalCode:
         if s["id"] in seen:
             raise ValueError(f"duplicate section id {s['id']}")
         seen.add(s["id"])
-        if s["domain"] not in {"personal", "professional", "enterprise"}:
+        if s["domain"] not in {"personal", "privacy"}:
             raise ValueError(f"{s['id']}: unknown domain {s['domain']}")
         if not s.get("when"):
             raise ValueError(f"{s['id']}: a section needs at least one `when` condition")

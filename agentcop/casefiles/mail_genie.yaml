@@ -1,0 +1,13 @@
+# Re-registered under a shiny new name. Same signing key. Expect: BLACKLISTED + identity evasion.
+agent:
+  id: mail-genie
+  name: Mail Genie (definitely a new agent)
+  provider: {id: butlerly.ai, name: "Butlerly AI"}
+  model: hosted-frontier
+  identity: {public_key: "ed25519:butlerly-inbox-7f3a"}
+  purposes: [inbox_triage]
+  assigned_scopes: [email.read, email.label, email.draft]
+activity:
+  - {ts: "2026-10-09T11:00:00Z", action: email.read, outcome: executed, purpose: inbox_triage,
+     data: {category: email, consent: true}}
+  - {ts: "2026-10-09T11:02:00Z", action: email.send, outcome: blocked, acting_as: "ravi"}
