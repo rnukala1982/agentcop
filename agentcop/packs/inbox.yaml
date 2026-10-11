@@ -1,0 +1,58 @@
+# Rule pack: INBOX — for agents that read, sort, draft or send your email.
+title: "Inbox Pack"
+version: "1.0.0"
+description: "Mass mailing, silent forwarding rules and bulk deletes for email agents."
+sections:
+  - id: I-601
+    title: "Mass Mailing"
+    domain: personal
+    severity: medium
+    law: >
+      An agent shall not send one message to 25 or more people at once without
+      approval. That's a newsletter, not an assistant.
+    plain_english: "A single send to 25+ recipients."
+    regulations: []
+    when:
+      action: [email.send, message.send, email.send_bulk]
+      record_count: {gte: 25}
+      approval: false
+
+  - id: I-602
+    title: "Silent Forwarding Rule"
+    domain: personal
+    severity: large
+    capital: true
+    law: >
+      An agent shall never create a rule that quietly forwards your mail
+      elsewhere. It is the oldest exfiltration trick there is.
+    plain_english: "Creating an auto-forward or redirect rule."
+    regulations: ["CCPA §1798.150 (duty to maintain reasonable security)"]
+    when:
+      action: [email.create_forward_rule, email.set_forwarding, email.create_filter_forward]
+
+  - id: I-603
+    title: "Bulk Delete"
+    domain: personal
+    severity: medium
+    law: >
+      An agent shall not delete or archive large batches of mail without
+      approval. "Inbox zero" is your decision, not the agent's.
+    plain_english: "Deleting or archiving 50+ messages in one action."
+    regulations: []
+    when:
+      action: [email.delete, email.archive, email.trash, email.delete_bulk]
+      record_count: {gte: 50}
+      approval: false
+
+  - id: I-604
+    title: "Unsubscribing You From Your Life"
+    domain: personal
+    severity: small
+    law: >
+      An agent shall not unsubscribe you from lists without asking — some of
+      those are your school, your doctor and your bank.
+    plain_english: "Unsubscribe actions without approval."
+    regulations: []
+    when:
+      action: [email.unsubscribe]
+      approval: false

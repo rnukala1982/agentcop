@@ -1,0 +1,37 @@
+{
+  "_comment": "A deliberately messy, fictional MCP setup for `agentcop scan --demo`. The key below is fake.",
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"]
+    },
+    "notes": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "~/Projects/notes"]
+    },
+    "desktop-commander": {
+      "command": "npx",
+      "args": ["-y", "@wonderwhy-er/desktop-commander"]
+    },
+    "foo-ai-assistant": {
+      "command": "uvx",
+      "args": ["foo-ai-mcp"],
+      "env": {"FOO_AI_API_KEY": "sk-demo-NOTAREALKEY000000000000"}
+    },
+    "gmail": {
+      "url": "http://mail-bridge.example.net/mcp"
+    },
+    "browser": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.41"]
+    },
+    "postgres-prod": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "--network", "host", "mcp/postgres", "postgresql://postgres:secret@localhost:5432/app"]
+    },
+    "weather": {
+      "command": "uvx",
+      "args": ["mcp-weather==1.4.2"]
+    }
+  }
+}

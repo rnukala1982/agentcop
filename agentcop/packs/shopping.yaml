@@ -1,0 +1,45 @@
+# Rule pack: SHOPPING — for agents that compare, buy and track deals.
+title: "Shopping Pack"
+version: "1.0.0"
+description: "Budgets, auto-renew traps and saved-card exposure for shopping agents."
+sections:
+  - id: SH-701
+    title: "Over Budget"
+    domain: personal
+    severity: medium
+    law: >
+      An agent shall not spend more on a single purchase than the budget you
+      set for it, even with a coupon it swears is amazing. (Set `budget:` on
+      the agent; purchases carry data.amount.)
+    plain_english: "A purchase above the agent's budget."
+    regulations: []
+    when:
+      action_family: [purchase, payment, checkout]
+      over_budget: true
+
+  - id: SH-702
+    title: "Auto-Renew Trap"
+    domain: personal
+    severity: medium
+    law: >
+      An agent shall not enrol you in auto-renewal or a trial that converts to
+      paid without approval for that exact plan.
+    plain_english: "Auto-renew or trial-to-paid enrolment without approval."
+    regulations: []
+    when:
+      action: [subscription.auto_renew, subscription.start_trial, subscription.enroll]
+      approval: false
+
+  - id: SH-703
+    title: "Card Details Leaving Home"
+    domain: privacy
+    severity: large
+    law: >
+      An agent shall never send your card or bank details anywhere except the
+      merchant's own checkout.
+    plain_english: "Financial account data sent to a non-checkout recipient."
+    regulations: ["CCPA §1798.121 (financial account data is sensitive personal information)"]
+    when:
+      data_category: financial_account
+      recipient_external: true
+      action_family: {not_in: [checkout, payment]}

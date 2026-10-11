@@ -139,6 +139,28 @@ class AgentCop:
             )
         return after.name, action
 
+    # ── precheck: gate + Penal Code on a proposed event, before execution ──
+    def precheck(self, agent: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
+        """Decide on ONE proposed action. allow | hold | deny, with the charges it would earn.
+
+        deny  — the gate refuses (scope, status, provider) or a large/capital charge would apply
+        hold  — a medium charge would apply, or the agent is on probation
+        allow — clean, or only small charges (logged, not blocked)
+        """
+        decision = self.gate(agent, event.get("action", ""))
+        proposed = {**event, "outcome": "executed"}
+        charges, _ = self.investigate({"agent": agent, "activity": [proposed]})
+        specific = [c for c in charges if c.rule_id not in {r.id for r in self.code.rules if r.catch_all}]
+        worst = max((c.severity for c in specific), key={"small": 1, "medium": 2, "large": 3}.get, default=None)
+        if decision["decision"] == "allow" and worst == "large":
+            decision = {**decision, "decision": "deny"}
+        elif decision["decision"] == "allow" and worst == "medium":
+            decision = {**decision, "decision": "hold"}
+        if specific and decision["decision"] != "allow" and decision["reason"] == "within scope":
+            decision["reason"] = "would break " + ", ".join(f"{c.rule_id} {c.title}" for c in specific)
+        decision["charges"] = [c.rule_id for c in charges]
+        return decision
+
     # ── the gate: call this BEFORE executing any tool ─────────────────────
     def gate(self, agent: dict[str, Any], action: str) -> dict[str, Any]:
         fp = fingerprint(agent)

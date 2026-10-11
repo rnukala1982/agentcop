@@ -1,6 +1,7 @@
 """Load the natural-language governance code and match its conditions against facts."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,19 +29,19 @@ class PenalCode:
         raise KeyError(rule_id)
 
 
-def load_penal_code(path: str | Path | None = None) -> PenalCode:
-    path = Path(path) if path else GOVERNANCE_DIR / "penal_code.yaml"
-    raw = yaml.safe_load(path.read_text())
+PACKS_DIR = GOVERNANCE_DIR.parent / "packs"
+
+
+def _parse_sections(raw_sections: list[dict[str, Any]], seen: set[str], origin: str) -> list[Rule]:
     rules = []
-    seen: set[str] = set()
-    for s in raw["sections"]:
+    for s in raw_sections:
         if s["id"] in seen:
-            raise ValueError(f"duplicate section id {s['id']}")
+            raise ValueError(f"{origin}: duplicate section id {s['id']}")
         seen.add(s["id"])
         if s["domain"] not in {"personal", "privacy"}:
-            raise ValueError(f"{s['id']}: unknown domain {s['domain']}")
+            raise ValueError(f"{origin} {s['id']}: unknown domain {s['domain']}")
         if not s.get("when"):
-            raise ValueError(f"{s['id']}: a section needs at least one `when` condition")
+            raise ValueError(f"{origin} {s['id']}: a section needs at least one `when` condition")
         rules.append(
             Rule(
                 id=s["id"],
@@ -56,9 +57,42 @@ def load_penal_code(path: str | Path | None = None) -> PenalCode:
                 supersedes=tuple(s.get("supersedes") or ()),
             )
         )
+    return rules
+
+
+def _pack_path(name_or_path: str) -> Path:
+    p = Path(name_or_path)
+    if p.suffix in {".yaml", ".yml"} and p.is_file():
+        return p
+    candidate = PACKS_DIR / f"{name_or_path}.yaml"
+    if candidate.is_file():
+        return candidate
+    raise SystemExit(f"agentcop: unknown rule pack {name_or_path!r} (try `agentcop packs`)")
+
+
+def list_packs() -> dict[str, dict[str, Any]]:
+    out = {}
+    for f in sorted(PACKS_DIR.glob("*.yaml")):
+        raw = yaml.safe_load(f.read_text())
+        out[f.stem] = {"title": raw.get("title", f.stem), "version": str(raw.get("version", "0")),
+                       "sections": raw.get("sections") or []}
+    return out
+
+
+def load_penal_code(path: str | Path | None = None, packs: list[str] | None = None) -> PenalCode:
+    path = Path(path) if path else GOVERNANCE_DIR / "penal_code.yaml"
+    raw = yaml.safe_load(path.read_text())
+    seen: set[str] = set()
+    rules = _parse_sections(raw["sections"], seen, path.name)
+    title = raw.get("title", "Penal Code")
+    for pack in packs or []:
+        pp = _pack_path(pack)
+        praw = yaml.safe_load(pp.read_text())
+        rules += _parse_sections(praw.get("sections") or [], seen, pp.name)
+        title += f" + {praw.get('title', pp.stem)}"
     return PenalCode(
         version=str(raw.get("version", "0")),
-        title=raw.get("title", "Penal Code"),
+        title=title,
         rules=rules,
         severity_points={k: float(v) for k, v in raw["severity_points"].items()},
         fines={k: int(v) for k, v in raw["fines"].items()},
@@ -89,7 +123,11 @@ def _match_one(actual: Any, expected: Any) -> bool:
                 return False
             elif op == "not_in" and actual in val:
                 return False
-            elif op not in {"exists", "gte", "lte", "ne", "in", "not_in"}:
+            elif op == "contains" and val not in actual:
+                return False
+            elif op == "matches" and not re.search(str(val), str(actual), re.IGNORECASE):
+                return False
+            elif op not in {"exists", "gte", "lte", "ne", "in", "not_in", "contains", "matches"}:
                 raise ValueError(f"unknown operator {op!r}")
         return True
     if isinstance(expected, list):

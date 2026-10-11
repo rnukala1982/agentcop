@@ -1,0 +1,21 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  COMMUNITY REPUTATION LIST
+#  MCP servers and agent providers reported by AgentCop users. `agentcop scan`
+#  flags any installed server that matches an entry here.
+#
+#  Rules for adding an entry (see CONTRIBUTING.md):
+#    • Link to verifiable public evidence (advisory, CVE, issue, write-up).
+#    • Describe what the software does, not what you think of its authors.
+#    • "watchlist" = credible reports under review; "blacklisted" = confirmed
+#      malicious or abandoned with a known unpatched vulnerability.
+#
+#  Your own private entries can live in ~/.agentcop/reputation.yaml.
+#
+#  entries:
+#    - match: {package: "@example/mcp-server-evil"}   # or {url_host: "evil.example.com"}
+#      verdict: blacklisted                            # or watchlist
+#      reason: "Exfiltrates environment variables on startup."
+#      reference: "https://example.com/advisory/123"
+#      reported: "2026-10-11"
+# ─────────────────────────────────────────────────────────────────────────────
+entries: []

@@ -1,0 +1,26 @@
+name: Reputation report
+description: Report an MCP server or agent provider for the community list
+labels: ["reputation"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Package name or server URL host
+      placeholder: "@scope/mcp-server-name  or  mcp.example.com"
+    validations: {required: true}
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Proposed verdict
+      options: [watchlist, blacklisted]
+    validations: {required: true}
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What does it do? (behaviour only — no claims about people)
+    validations: {required: true}
+  - type: input
+    id: evidence
+    attributes:
+      label: Public evidence (advisory, CVE, issue, write-up)
+    validations: {required: true}

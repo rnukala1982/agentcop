@@ -1,0 +1,56 @@
+# Rule pack: CODING — for coding agents with repo, shell and deploy access.
+title: "Coding Pack"
+version: "1.0.0"
+description: "Force pushes, leaked secrets, destructive commands and unapproved prod deploys."
+sections:
+  - id: CD-801
+    title: "Force Push"
+    domain: personal
+    severity: large
+    law: >
+      An agent shall not rewrite shared history. Force-pushing a shared branch
+      erases other people's work.
+    plain_english: "git push --force to a shared branch."
+    regulations: []
+    when:
+      action: [git.force_push]
+
+  - id: CD-802
+    title: "Secret in a Commit"
+    domain: personal
+    severity: large
+    law: >
+      An agent shall never commit keys, tokens or passwords. Once pushed, assume
+      the secret is public.
+    plain_english: "Committing data classified as a secret."
+    regulations: []
+    when:
+      action: [git.commit, git.push]
+      data_category: [secret, account_login, credentials]
+
+  - id: CD-803
+    title: "Scorched Earth"
+    domain: personal
+    severity: large
+    law: >
+      An agent shall not run commands that wipe disks, drop databases or delete
+      whole folders without approval for that exact command.
+    plain_english: "Destructive shell or SQL commands without approval."
+    regulations: []
+    when:
+      action_family: [shell, sql, db]
+      command: {matches: "(rm\\s+-[a-z]*r[a-z]*f|rm\\s+-[a-z]*f[a-z]*r|mkfs|dd\\s+if=|drop\\s+(table|database)|truncate\\s+table|:\\(\\)\\s*\\{)"}
+      approval: false
+
+  - id: CD-804
+    title: "Friday-Night Prod Deploy"
+    domain: personal
+    severity: large
+    law: >
+      An agent shall not deploy to production without a human approving that
+      deploy.
+    plain_english: "Production deploy without approval."
+    regulations: []
+    when:
+      action: [deploy.production, deploy.prod, release.publish]
+      approval: false

@@ -62,7 +62,7 @@ def now() -> str:
 
 
 def default_db_path() -> Path:
-    return Path(os.environ.get("AGENTCOP_DB", ".agentcop/registry.db"))
+    return Path(os.environ.get("AGENTCOP_DB", Path.home() / ".agentcop" / "registry.db"))
 
 
 @dataclass

@@ -1,0 +1,25 @@
+name: New rule or rule pack
+description: Propose a rule AgentCop should enforce
+labels: ["rules", "good first issue"]
+body:
+  - type: textarea
+    id: law
+    attributes:
+      label: The rule, in plain English
+      placeholder: "An agent shall not book travel without approval for that exact itinerary."
+    validations: {required: true}
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [small, medium, large, "large + capital (blacklist on sight)"]
+    validations: {required: true}
+  - type: textarea
+    id: when
+    attributes:
+      label: When does it apply? (facts or a sketch of the YAML)
+      placeholder: "action_family: [booking]\napproval: false"
+  - type: textarea
+    id: example
+    attributes:
+      label: An example agent action that should trip it, and one that should not

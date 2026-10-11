@@ -15,3 +15,7 @@ jobs:
       - run: pytest -q
       - name: Patrol the demo precinct
         run: agentcop --no-color demo
+      - name: Frisk the demo MCP setup
+        run: agentcop --no-color scan --demo --card precinct.svg
+      - name: Lint
+        run: pip install pyflakes && pyflakes agentcop tests

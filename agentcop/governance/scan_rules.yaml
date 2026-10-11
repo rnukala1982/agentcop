@@ -1,0 +1,190 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  THE PATROL MANUAL  ·  v1.0.0
+#  What AgentCop looks for when it frisks the MCP servers and agents installed
+#  on your machine (`agentcop scan`). Static checks: nothing is executed.
+#
+#  Each rule:
+#    law       – the rule in plain English
+#    advice    – what to do about it
+#    severity  – small | medium | large
+#    when      – facts about the server that must ALL hold (same operators as
+#                the Penal Code, plus {matches: "regex"} and {contains: "x"})
+#
+#  Server facts (computed by agentcop.scan.analyze):
+#    name, client, transport (stdio|http), command, args_text, package,
+#    package_pinned, runner (npx|uvx|pipx|docker|node|python|binary|remote),
+#    url, url_scheme, url_host_local, env_secret_inline, env_secret_names,
+#    capabilities (list), fs_paths_text, fs_root_access, fs_home_access,
+#    docker_privileged, docker_host_mount, docker_host_network, uses_sudo,
+#    pipes_remote_script, runs_from_temp
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "1.0.0"
+title: "The Patrol Manual"
+
+rules:
+
+  - id: M-401
+    title: "Secrets Left in Plain Sight"
+    severity: large
+    law: >
+      An API key or token is written directly into the config file. Anyone or
+      anything that can read that file — backups, sync tools, other agents —
+      now holds your key.
+    advice: "Move the value to your OS keychain or an environment variable and reference it."
+    when:
+      env_secret_inline: true
+
+  - id: M-402
+    title: "Keys to the Whole House"
+    severity: large
+    law: >
+      A server has been given your entire disk or your whole home folder. An
+      agent that only needed one project folder can now read everything.
+    advice: "Point it at the single folder it needs."
+    when:
+      fs_root_access: true
+
+  - id: M-403
+    title: "Home Folder Access"
+    severity: medium
+    law: >
+      A server can reach your home folder or a broad personal folder such as
+      Documents, Desktop or Downloads.
+    advice: "Narrow the path to a dedicated project folder."
+    when:
+      fs_home_access: true
+      fs_root_access: false
+
+  - id: M-404
+    title: "Shell Access"
+    severity: large
+    law: >
+      This server can run arbitrary commands on your computer. A single bad
+      instruction — or a prompt hidden in a web page — becomes a command.
+    advice: "Use it only with per-command approval, ideally behind `agentcop proxy`."
+    when:
+      capabilities: {contains: shell}
+
+  - id: M-405
+    title: "Floating Version"
+    severity: medium
+    law: >
+      The server is installed from a package registry without a pinned version,
+      so every launch runs whatever the latest upload is. If the package is
+      ever hijacked, you run the hijacker's code automatically.
+    advice: "Pin an exact version, e.g. package@1.2.3."
+    when:
+      runner: [npx, uvx, pipx]
+      package_pinned: false
+
+  - id: M-406
+    title: "Talking in the Clear"
+    severity: medium
+    law: >
+      A remote server is reached over plain HTTP. Everything your agent sends
+      it, and every token, can be read in transit.
+    advice: "Use an https:// endpoint."
+    when:
+      transport: http
+      url_scheme: http
+      url_host_local: false
+
+  - id: M-407
+    title: "Container Escape Hatch"
+    severity: large
+    law: >
+      A Docker-based server runs privileged, mounts your host's root, or shares
+      the host network. The container is no longer a boundary.
+    advice: "Drop --privileged / --network host and mount only the folder it needs."
+    when:
+      docker_privileged: true
+
+  - id: M-408
+    title: "Host Root Mounted Into Container"
+    severity: large
+    law: >
+      The container can see your machine's entire filesystem.
+    advice: "Mount a single project folder read-only instead."
+    when:
+      docker_host_mount: true
+
+  - id: M-409
+    title: "Running as Root"
+    severity: large
+    law: >
+      The server is launched with sudo. Anything it is tricked into doing, it
+      does with full administrator power.
+    advice: "Never launch MCP servers with sudo."
+    when:
+      uses_sudo: true
+
+  - id: M-410
+    title: "Curl-Pipe-Shell"
+    severity: large
+    law: >
+      The launch command downloads a script from the internet and executes it
+      immediately, every single time.
+    advice: "Download once, read it, install a pinned version."
+    when:
+      pipes_remote_script: true
+
+  - id: M-411
+    title: "Browser With Your Sessions"
+    severity: medium
+    law: >
+      The server drives a web browser. If it uses your real profile, it acts
+      with every login you have.
+    advice: "Use a separate browser profile with no saved logins."
+    when:
+      capabilities: {contains: browser}
+
+  - id: M-412
+    title: "Money Mover"
+    severity: large
+    law: >
+      The server can initiate payments or purchases.
+    advice: "Require per-transaction approval through `agentcop proxy`."
+    when:
+      capabilities: {contains: payments}
+
+  - id: M-413
+    title: "Inbox Access"
+    severity: medium
+    law: >
+      The server can read or send your email or messages — the single richest
+      source of personal data you own.
+    advice: "Prefer read-only scopes; gate sends behind approval."
+    when:
+      capabilities: {contains: messaging}
+
+  - id: M-414
+    title: "Remote Server"
+    severity: small
+    law: >
+      This server runs on someone else's machine. Whatever your agent sends it
+      leaves your computer.
+    advice: "Know who operates it and what they keep."
+    when:
+      transport: http
+      url_host_local: false
+
+  - id: M-415
+    title: "Running From a Temp Folder"
+    severity: medium
+    law: >
+      The server binary lives in a temporary or downloads folder — a classic
+      place for something you never meant to keep running.
+    advice: "Install it properly or remove it."
+    when:
+      runs_from_temp: true
+
+  - id: M-416
+    title: "Database Superuser"
+    severity: medium
+    law: >
+      The server connects to a database as an administrator account, so an
+      agent can drop tables as easily as read them.
+    advice: "Create a read-only database user for the agent."
+    when:
+      db_superuser: true

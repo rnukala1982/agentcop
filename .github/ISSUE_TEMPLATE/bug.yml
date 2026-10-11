@@ -1,0 +1,19 @@
+name: Bug report
+description: Something AgentCop got wrong (false alarm, missed finding, crash)
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command and (redacted!) config or case file
+      description: Remove every secret before pasting.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: agentcop --version, OS, Python version

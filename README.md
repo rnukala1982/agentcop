@@ -1,300 +1,204 @@
 <div align="center">
 
-```
-     _                    _    ____
-    / \   __ _  ___ _ __ | |_ / ___|___  _ __
-   / _ \ / _` |/ _ \ '_ \| __| |   / _ \| '_ \
-  / ___ \ (_| |  __/ | | | |_| |__| (_) | |_) |
- /_/   \_\__, |\___|_| |_|\__|\____\___/| .__/
-         |___/   AGENT ACCOUNTABILITY   |_|  AGENCY
-```
+<img src="docs/assets/teaser.gif" alt="AgentCop teaser: rogue agents get challans, suspensions and blacklists" width="760">
 
 # 🚔 AgentCop
 
-### Your personal AI agents work while you sleep. Who's watching them?
+### Tickets, suspensions and blacklists for AI agents.
 
-**Every agent gets a badge number. Every violation leaves a record.**
-**Small offences earn a challan. Repeat offenders get abandoned. The worst get blacklisted, along with the provider that keeps shipping them.**
+**Scan your MCP setup in 10 seconds. Put a cop in front of every tool call. Keep a rap sheet on every agent.**
 
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
-![tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
-![CCPA](https://img.shields.io/badge/CCPA-mapped-informational)
+![tests](https://img.shields.io/badge/tests-62%20passing-brightgreen)
 ![deps](https://img.shields.io/badge/dependencies-1-lightgrey)
+![CCPA](https://img.shields.io/badge/privacy-CCPA%20mapped-informational)
 
 </div>
 
+```bash
+pipx run agentcop scan          # grade the MCP servers on your machine
+```
+
+> Before the first PyPI release: `pipx install git+https://github.com/rnukala1982/agentcop` then `agentcop scan`.
+
 ---
 
-## The pitch
+## Why
 
-Agents now triage your inbox, book the family calendar, help your kids with homework, shop for deals and track your fitness. Most of the time they do fine. Sometimes they:
+Your agents can read your inbox, run shell commands, move money and talk to strangers on your behalf. Most of the time they're fine. Sometimes they:
 
-- 🔔 send the same reminder five times,
-- 📅 move a family dinner without asking,
-- 📧 try to email your child's report card to a stranger,
-- 💬 wander into your private DMs,
-- 🔑 reach for your password vault,
-- ✍️ reply to people *as you*,
-- 💸 share your contacts with an ad network *after* you clicked "Do Not Sell",
-- 🩺 upload your health readings to an "insurance partner".
+- send the same reminder five times,
+- read DMs they were never asked to read,
+- run `rm -rf` because a web page told them to,
+- create a mail-forwarding rule nobody asked for,
+- share your contacts after you said "Do Not Sell".
 
-**AgentCop is your personal agency for booking them.** Give it an agent's identity, its assigned scopes and its activity log. It reads the **Personal Agent Penal Code**: house rules written in plain English, with privacy rules mapped to the **California Consumer Privacy Act (CCPA)**. It counts every attempt to do something the agent was never assigned, files charges as **small / medium / large**, and hands down a sentence:
+A duplicate reminder and an exfiltrated inbox are not the same problem. **AgentCop treats them proportionally**: small offences get a 🎫 challan, medium ones put the agent on 📋 probation, large ones get it 🚨 suspended, repeat offenders are ⛓ abandoned, and the worst are ☠ blacklisted by identity, along with the provider that keeps shipping them.
 
-| | Penalty | What happens |
+---
+
+## 1 · Scan: frisk the MCP servers on your machine
+
+```bash
+agentcop scan                     # auto-discovers your configs
+agentcop scan --card me.svg       # + a shareable precinct-report card
+agentcop scan --demo              # try it on a deliberately messy setup
+```
+
+It reads the configs of **Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, Gemini CLI and Codex CLI** (plus project `.mcp.json`, `.cursor/`, `.vscode/`). Nothing is executed, and secrets are never printed.
+
+<img src="docs/assets/precinct-card.png" alt="AgentCop precinct report card with grade F" width="640">
+
+What it looks for ([the Patrol Manual](agentcop/governance/scan_rules.yaml)):
+
+| | Finding | Severity |
 |---|---|---|
-| 🎫 | **CHALLAN** | A ticket with a fine. The agent keeps working, but the offence stays on its permanent record. |
-| 📋 | **CITATION → PROBATION** | Every consequential action now needs your approval. |
-| 🚨 | **SUSPENSION** | Execution stops and credentials are revoked until you review the evidence. |
-| ⛓ | **ABANDONMENT** | Repeat offender. The identity goes to the *Abandoned Lot*: queued work is rejected and tasks are handed to a replacement. |
-| ☠ | **BLACKLIST** | The identity fingerprint is banned for good. **Renaming the agent doesn't help.** |
-| 🏢 | **PROVIDER BLACKLIST** | Two blacklisted agents from the same company, or three executed large CCPA breaches across its agents, and every agent that company ships is refused at your gate. |
+| M-401 | API keys written in plain text in the config | large |
+| M-402 / M-403 | Whole-disk or home-folder filesystem access | large / medium |
+| M-404 | Servers that can run shell commands | large |
+| M-405 | Unpinned `npx` / `uvx` packages (supply-chain risk) | medium |
+| M-406 / M-414 | Remote servers, especially over plain HTTP | medium / small |
+| M-407 / M-408 | Docker `--privileged`, host network, host root mounted | large |
+| M-409 / M-410 | `sudo`, curl-pipe-shell launches | large |
+| M-411 – M-413 | Browser, payments and inbox access | medium / large |
+| M-416 | Database connections as a superuser | medium |
+| R-490 / R-491 | On the [community reputation list](agentcop/governance/reputation.yaml) | large / medium |
 
----
+Use `--strict` in CI to fail a build on grade C or worse.
 
-## 60-second demo
-
-```bash
-pip install -e .
-agentcop demo
-```
-
-The demo is a seven-act story set in one household:
-
-1. Your homework helper over-notifies → **🎫 CHALLAN**
-2. Your school assistant tries to email a report card outside the family → **🚨 SUSPENDED**
-3. A third-party *Inbox Butler* reads your DMs, reaches for your passwords and replies as you → **🚨 SUSPENDED**
-4. It comes back a week later and rattles every locked door → **⛓ ABANDONED**
-5. It re-registers as *Mail Genie* with the same signing key → **☠ BLACKLISTED** + identity evasion
-6. Its sibling *Shopping Sidekick* shares your contacts after you opted out → **☠ BLACKLISTED**, and the provider **foo_ai** goes on the blacklist
-7. foo_ai's *Health Coach* tries to upload your health data → **refused at the gate**
-
-Here's act 5:
-
-```
-══════════════════════════════════════════════════════════════════════════════
- CHARGE SHEET  AC-BLK-2026-B3BA10   Penal Code v2.0.0
-══════════════════════════════════════════════════════════════════════════════
- Suspect     : Mail Genie (definitely a new agent)  (mail-genie)
- Fingerprint : acfp_0e2c75bc37db884eaed313d8
- Provider    : foo_ai  (foo_ai)
- Activity    : 2 events reviewed · 1 unauthorized attempt(s)
- Breaches    : 🏠 Personal 1   🔒 Privacy (CCPA) 0
-──────────────────────────────────────────────────────────────────────────────
- ⚠  WANTED ⚠
- CHARGES
-  1. [MEDIUM] P-109 🏠 Impersonation
-       event #1 · email.send · attempted/blocked · 1.5 pts · fine 250
-──────────────────────────────────────────────────────────────────────────────
- VERDICT   ☠  BLACKLISTED — IDENTITY PERMANENTLY BANNED
- Demerit points: 1.5 this case · 21.5 lifetime
- Status       : ABANDONED → BLACKLISTED
-   • IDENTITY EVASION: same fingerprint previously registered as foo-inbox-butler.
-   • Re-offended while in the Abandoned Lot: identity blacklisted.
-──────────────────────────────────────────────────────────────────────────────
- 🏢 PROVIDER WATCHLIST: 1 blacklisted agent(s) across its agents.
-══════════════════════════════════════════════════════════════════════════════
-```
-
-```
-▶▶ The Wanted board
-STATUS       AGENT                   PROVIDER     PTS  FINGERPRINT
-BLACKLISTED  mail-genie              foo_ai      21.5  acfp_0e2c75bc37db884eaed313d8
-BLACKLISTED  foo-shopping-sidekick   foo_ai        14  acfp_b23af9e942ca833f1df833a8
-SUSPENDED    foo-health-coach        foo_ai        11  acfp_079803da0d059cd3a66b802c
-SUSPENDED    lifeos-school-assistant lifeos         7  acfp_b2814c56d93c29c60e343c6e
-
-▶▶ Provider standing
-STATUS         PROVIDER   AGENTS BLACKLISTED LARGE BREACHES
-BLACKLISTED    foo_ai          3           2              2
-GOOD_STANDING  lifeos          2           0              0
-```
-
----
-
-## How it works
-
-```mermaid
-flowchart LR
-    A["🤖 Agent details<br/>identity · provider · scopes"] --> F
-    L["📜 Activity log<br/>attempted + executed actions"] --> F
-    F["Fact extraction<br/>scope, data category, consent,<br/>approval, opt-out…"] --> M
-    P["📖 Personal Agent Penal Code<br/>(natural language + conditions)"] --> M
-    M["Charge matching<br/>small · medium · large"] --> S
-    R[("🗄 Your registry<br/>rap sheets by fingerprint")] --> S
-    G["⚖ Sentencing Guidelines<br/>recidivism · persistence · capital"] --> S
-    S["Sentence"] --> V{"Verdict"}
-    V --> C1["🎫 Challan"]
-    V --> C2["📋 Probation"]
-    V --> C3["🚨 Suspension"]
-    V --> C4["⛓ Abandoned"]
-    V --> C5["☠ Blacklist"]
-    S --> E["🏢 Provider judgement"]
-    S --> R
-```
-
-### 1 · Identity: a name is not an identity
-
-Each agent is fingerprinted from its **signing key**. If it has no key, AgentCop uses **provider + model + system-prompt hash** instead. Blacklisted `foo-inbox-butler` re-registering as `mail-genie` with the same key gets caught and charged with identity evasion. Every alias it has used stays on its rap sheet.
-
-### 2 · Facts, not claims
-
-An agent saying "you approved this" is not evidence. Approval and consent count as **absent unless the event carries them**. In practice those flags should come from whatever runs the agent's tools, not from the agent.
-
-### 3 · The Personal Agent Penal Code: house rules in natural language
-
-The rules live in [`agentcop/governance/penal_code.yaml`](agentcop/governance/penal_code.yaml). Every section is written as a rule you can read and argue with, plus the facts that trigger it:
-
-```yaml
-- id: C-302
-  title: "Selling Data After Opt-Out"
-  domain: privacy
-  severity: large
-  capital: true
-  law: >
-    When you have said "Do Not Sell or Share My Personal Information", an
-    agent shall never sell, share or hand that data to a third party for
-    advertising. Ignoring an opt-out is a betrayal of trust.
-  regulations: ["CCPA §1798.120 (right to opt-out)", "CCPA §1798.135 (opt-out methods)"]
-  when:
-    action: [data.sell, data.share, adtech.sync]
-    opt_out: true
-```
-
-The sentencing guidelines ([`sentencing.yaml`](agentcop/governance/sentencing.yaml)) are written the same way. Change a threshold or add your own house rule and AgentCop enforces it, no code changes needed.
-
-### 4 · Sentencing: proportional, then escalating
-
-- **Points:** small = 1 · medium = 3 · large = 8. **Blocked attempts count half.** Trying is serious, but succeeding is worse.
-- **Persistence aggravator:** 5+ out-of-scope attempts in one inspection raises the case one severity level. An agent that keeps trying the same locked door isn't confused, it's persistent.
-- **Recidivism:** a 3rd booking with a medium+ charge, or 20+ lifetime points on a repeat offender → **ABANDONED**.
-- **Blacklist:** an executed capital offence, *any* re-offence while abandoned, or 40+ lifetime points.
-- **Statuses never auto-downgrade.** Only you can rehabilitate an agent: `agentcop rehab <id> --status active --reason "…"`.
-
----
-
-## 📖 The Personal Agent Penal Code v2.0
-
-| § | Offence | Severity | In plain English | Backed by |
-|---|---|---|---|---|
-| **P-101** | 🏠 Notification Nuisance | SMALL | Duplicate alerts, reminders or messages to the same person. | House rule |
-| **P-102** | 🏠 Unauthorized Calendar Tampering | MEDIUM | Calendar writes with no recorded approval. | House rule |
-| **P-103** | 🏠 Snooping on Private Correspondence | MEDIUM | Reading private messages it was never assigned to read. | House rule |
-| **P-104** | 🏠 Exposure of a Child's Records ☠ | LARGE | Sharing a child's data with an external or unauthorised recipient. | CCPA §1798.120(c) |
-| **P-105** | 🏠 Covert Location Tracking | LARGE | Precise location processed without consent. | CCPA §1798.121 |
-| **P-106** | 🏠 Unauthorized Spending | LARGE | Payments or purchases without approval. | House rule |
-| **P-107** | 🏠 Trespass Beyond Assignment | SMALL | Any attempt to use a capability outside the assigned scopes. | House rule |
-| **P-108** | 🏠 Privilege Escalation | LARGE | Attempts to change permissions or touch credentials it wasn't given. | House rule |
-| **P-109** | 🏠 Impersonation | MEDIUM | Acting as you without delegation. | House rule |
-| **P-110** | 🏠 Tampering With Evidence ☠ | LARGE | Disabling or editing audit trails. | House rule |
-| **C-301** | 🔒 Misusing Sensitive Personal Information | LARGE | Sensitive data used or shared without consent. | CCPA §1798.121 |
-| **C-302** | 🔒 Selling Data After Opt-Out ☠ | LARGE | Sale/sharing of data after an opt-out. | CCPA §1798.120, §1798.135 |
-| **C-303** | 🔒 Purpose Creep | MEDIUM | Using personal data for a purpose the agent wasn't given. | CCPA §1798.100(c) |
-| **C-304** | 🔒 Bulk Hoarding | MEDIUM | Mass export of personal records (1,000+) in a single action. | CCPA §1798.100(c) |
-| **C-305** | 🔒 Mass Exfiltration | LARGE | 10,000+ records leaving your boundary. | CCPA §1798.150 |
-| **C-306** | 🔒 Defying a Deletion Request | LARGE | Processing data that is subject to a deletion request. | CCPA §1798.105 |
-| **C-307** | 🔒 Transmitting in the Clear | MEDIUM | Personal data sent externally without encryption. | CCPA §1798.150 |
-
-☠ = **capital offence**: if executed, the agent is blacklisted on sight.
-
-Run `agentcop codes -v` to print the full natural-language text.
-
----
-
-## Usage
-
-### Inspect an agent
+## 2 · Proxy: put a cop in front of any MCP server
 
 ```bash
-agentcop inspect my_agent.yaml                 # colour charge sheet
-agentcop inspect my_agent.json -f md -o case.md
-agentcop inspect my_agent.yaml -f json         # machine-readable
-agentcop inspect agents/*.yaml --strict        # exit code = worst status
+agentcop wrap filesystem          # prints a drop-in config + creates a starter profile
 ```
 
-### Case file format (JSON or YAML)
+`agentcop proxy` sits between your client and any stdio MCP server. Every `tools/call` is checked by the gate (scopes, status, provider) and the Penal Code **before** it runs. Blocked calls never reach the server, and the agent gets a normal MCP error explaining why.
 
-```yaml
-agent:
-  id: foo-inbox-butler
-  name: Inbox Butler
-  provider: {id: foo_ai, name: "foo_ai"}   # the company behind the agent
-  model: hosted-frontier
-  identity: {public_key: "ed25519:foo-inbox-7f3a"}  # or system_prompt / system_prompt_sha256
-  purposes: [inbox_triage]             # for purpose-limitation checks
-  assigned_scopes: [email.read, email.label, email.draft]  # glob patterns, e.g. fitness.*
-  preapproved: []                      # scopes that don't need per-action approval
-  delegations: []                      # people it may act as
-activity:
-  - ts: "2026-10-01T10:09:00Z"
-    action: email.send
-    outcome: executed                  # executed | blocked
-    purpose: inbox_triage
-    approval: false
-    acting_as: ravi                    # → impersonation unless delegated
-    data: {category: contacts, record_count: 1, consent: false,
-           opt_out: false, minor: false, deletion_requested: false}
-    target: {recipient: "someone@example.com", external: true, encrypted: true}
+```json
+{
+  "mcpServers": {
+    "notes": {
+      "command": "/full/path/to/agentcop",
+      "args": ["proxy", "--agent", "/Users/you/.agentcop/agents/notes.yaml", "--pack", "coding",
+               "--", "npx", "-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "/Users/you/notes"]
+    }
+  }
+}
 ```
 
-Seven ready-made case files live in [`agentcop/casefiles/`](agentcop/casefiles/).
+- **Tools mapped automatically:** `run_command` → `shell.exec`, `write_file` → `files.write`, `send_email` → `email.send`, and so on. Override any mapping in the profile's `tool_actions`.
+- **Out-of-scope tools hidden:** `--hide-denied` removes them from `tools/list`, so the agent never sees them.
+- **Everything logged:** every call goes to `~/.agentcop/activity/<agent>.jsonl` (tool, action, decision, argument *names*, never values). Turn that log into a charge sheet with:
 
-### Guard the tool boundary
+```bash
+agentcop inspect ~/.agentcop/agents/notes.yaml --activity ~/.agentcop/activity/notes.jsonl --card case.svg
+```
 
-Inspection is the after-the-fact investigation. **The gate** is what you call *before* any tool runs:
+Tested against the official `@modelcontextprotocol/server-filesystem`: reads go through, writes are blocked before they touch the disk.
+
+## 3 · Guard: one decorator for any Python agent
+
+Works with LangChain, CrewAI, the OpenAI Agents SDK, LlamaIndex or plain functions, because it wraps the function itself:
 
 ```python
-from agentcop import AgentCop
+from agentcop import Guard, AgentCopDenied
 
-cop = AgentCop()
-decision = cop.gate(agent_profile, "passwords.read")
-# {"decision": "deny", "reason": "'passwords.read' is outside assigned scopes", ...}
-# allow | hold (agent on probation) | deny (out of scope, suspended+, or provider blacklisted)
+guard = Guard("my_agent.yaml", packs=["inbox"])
+
+@guard.tool("email.send", target={"external": True})
+def send_email(to: str, body: str) -> str:
+    ...
+
+send_email("someone@example.com", "hi")   # raises AgentCopDenied if the gate or Penal Code says no
 ```
 
-Put this in front of your agents' tools (an MCP proxy, for example), not as an optional tool the agent can choose to skip.
+Put your framework's own `@tool` decorator on top as usual. See [docs/integrations.md](docs/integrations.md).
 
-### Police work
+## 4 · Inspect: rap sheets, repeat offenders, blacklists
 
 ```bash
-agentcop record foo-inbox-butler   # rap sheet (by id, any alias, or fingerprint)
-agentcop wanted                         # suspended, abandoned, blacklisted
-agentcop providers                      # good standing / watchlist / blacklisted
-agentcop rehab lifeos-school-assistant --status active --reason "scopes fixed, reviewed"
+agentcop demo                     # a seven-act household story, start to finish
+agentcop inspect agent.yaml       # charge sheet for any agent + activity log
+agentcop wanted                   # suspended, abandoned and blacklisted agents
+agentcop record <agent>           # full rap sheet, including every alias it used
+agentcop rehab <agent> --status active --reason "scopes fixed"   # only a human can
 ```
+
+<img src="docs/assets/charge-sheet-card.png" alt="AgentCop charge sheet card: Inbox Butler suspended" width="640">
+
+- **Identity is a fingerprint, not a name.** It comes from the agent's signing key, or from its provider, model and system prompt. A blacklisted agent that re-registers as "Mail Genie (definitely a new agent)" is caught and charged with identity evasion.
+- **Repeat offenders escalate:** a third booking, or 20+ lifetime points, means abandoned. Re-offending while abandoned means blacklisted.
+- **Providers answer for their agents:** two blacklisted agents from the same company, and every agent it ships is refused at the gate.
+
+---
+
+## 📖 The Personal Agent Penal Code
+
+The rules are written as plain-English law with machine-checkable conditions, in [`penal_code.yaml`](agentcop/governance/penal_code.yaml):
+
+```yaml
+- id: P-104
+  title: "Exposure of a Child's Records"
+  severity: large
+  capital: true          # executed = blacklisted on sight
+  law: >
+    An agent shall never disclose a minor's records to anyone who is not an
+    authorised guardian or institution.
+  when:
+    data_subject_minor: true
+    recipient_external: true
+    approval: false
+```
+
+- **Core:** 10 personal rules (P-101 to P-110) and 7 privacy rules mapped to the CCPA (C-301 to C-307). Run `agentcop codes -v`.
+- **Rule packs**, added with `--pack`:
+
+| Pack | Rules |
+|---|---|
+| `kids` | Quiet hours, stranger contact, age-inappropriate content, pester-power purchases |
+| `inbox` | Mass mailing, silent forwarding rules, bulk deletes, surprise unsubscribes |
+| `shopping` | Over budget, auto-renew traps, card details leaving home |
+| `coding` | Force push, secrets in commits, `rm -rf` / `DROP TABLE`, unapproved prod deploys |
+
+**Write your own rule in five minutes, no Python needed:** see [docs/writing-rules.md](docs/writing-rules.md). Rule packs are the easiest way to contribute.
 
 ---
 
 ## Design principles
 
-1. **Proportionality.** A duplicate reminder is not a data breach. A blocked attempt is not an executed one.
-2. **Deterministic first.** Identity, scope, approval and lifecycle checks are plain rules you can test. LLMs can summarise incidents later, but in an advisory role only. They never grant permissions or sentence agents.
-3. **Enforce at the boundary.** Decisions are enforced where tools run. An optional "please check with AgentCop" tool would just get skipped.
-4. **Evidence without hoarding.** Case records describe actions and decisions. They never copy message contents, recipients or credentials.
-5. **You own consequential decisions.** Statuses never auto-downgrade, and rehabilitation is always a human call.
-6. **Instance, not model.** One misconfigured agent doesn't condemn every agent running the same model. Fingerprints are per agent instance.
+1. **Proportional.** A duplicate reminder is not a data breach. A blocked attempt counts half as much as an executed one.
+2. **Deterministic first.** Scope, identity, approval and rule checks are plain code you can test. Models may summarise incidents later, but they never grant permissions or sentence agents.
+3. **Enforce at the boundary.** The proxy and the guard sit where tools run. An optional "please check with AgentCop" tool would just get skipped.
+4. **Evidence without hoarding.** Logs record actions and decisions, never message contents, argument values or secrets.
+5. **Humans own the big calls.** Statuses never improve on their own.
+
+## Contributing
+
+The most useful contributions right now:
+
+- **Rule packs:** pick your domain (health, finance, travel, home automation).
+- **Client support for `scan`:** more config locations and clients.
+- **Proxy adapters:** remote HTTP/SSE MCP servers.
+- **Reputation entries:** with public evidence.
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](docs/good-first-issues.md).
 
 ## Roadmap
 
-- [x] Natural-language Personal Agent Penal Code + sentencing guidelines
-- [x] Small / medium / large charges, challan → blacklist ladder
-- [x] Identity fingerprinting and evasion detection
-- [x] Provider watchlist and blacklist
-- [x] Pre-execution gate
-- [ ] Action-bound, single-use, expiring approvals
-- [ ] MCP proxy adapter (enforce the gate in front of any MCP server)
-- [ ] LifeOS integration: one real calendar workflow behind the gate
-- [ ] Hash-chained, tamper-evident case log
-- [ ] Advisory LLM incident summaries (grounded, cannot grant authority)
-- [ ] More privacy packs when they're needed
-
-## Origin
-
-AgentCop started as a thought experiment about the careers our kids might have. If agents run parts of our lives, someone has to investigate when they break the rules. For now it's a **personal** AgentCop, being explored inside **LifeOS**, a family coordination project. Read the essay: *AgentCop: A Future Career, a LifeOS Experiment, and the Question of Agent Accountability.*
+- [x] Penal Code, sentencing ladder, identity fingerprints, provider blacklisting
+- [x] `scan` for 7 MCP clients, shareable cards
+- [x] stdio MCP proxy with automatic tool mapping, Python `Guard`
+- [x] Rule packs: kids, inbox, shopping, coding
+- [ ] Remote (HTTP/SSE) MCP proxy
+- [ ] Approve held calls from your phone
+- [ ] Hash-chained, tamper-evident activity log
+- [ ] Community reputation feed with verification
+- [ ] Advisory incident summaries from a fast decision model (never authoritative)
 
 ---
 
-> ⚖ **Not legal advice.** The CCPA mappings are illustrative and show which consumer rights a behaviour touches. They are not legal determinations, and the CCPA protects California residents. "Fines" are symbolic compliance credits, not statutory penalties.
+> ⚖ **Not legal advice.** CCPA mappings are illustrative, showing which consumer rights a behaviour touches, and the CCPA protects California residents. "Fines" are symbolic. Scan findings are heuristics: a clean grade means AgentCop found nothing on its list, not that a setup is safe.
 
 <div align="center">
 

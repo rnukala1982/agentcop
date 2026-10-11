@@ -1,0 +1,15 @@
+# An agent profile for `agentcop proxy`. Map each MCP tool to an AgentCop action;
+# unmapped tools become "mcp.<tool>". Scopes are glob patterns over actions.
+agent:
+  id: notes-assistant
+  name: Notes Assistant
+  provider: {id: lifeos, name: "LifeOS (self-hosted)"}
+  identity: {public_key: "ed25519:notes-assistant-5e1d"}
+  purposes: [note_taking]
+  assigned_scopes: [files.read, files.write, shell.exec]
+  preapproved: [files.write]
+  tool_actions:
+    read_file: files.read
+    write_file: files.write
+    run_command: shell.exec
+    create_forward_rule: email.create_forward_rule

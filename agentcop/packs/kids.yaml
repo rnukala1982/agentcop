@@ -1,0 +1,60 @@
+# Rule pack: KIDS — for agents that talk to, teach or look after children.
+title: "Kids Pack"
+version: "1.0.0"
+description: "Quiet hours, stranger danger and age-appropriate content for agents around children."
+sections:
+  - id: K-501
+    title: "Quiet Hours"
+    domain: personal
+    severity: small
+    law: >
+      An agent shall not ping a child between 9 pm and 7 am. Homework can wait;
+      sleep can't. (Uses local_hour, or the hour of an ISO timestamp with offset.)
+    plain_english: "Notifications to a child during quiet hours."
+    regulations: []
+    when:
+      action_family: [notify, message, reminder, chat]
+      data_subject_minor: true
+      hour: {in: [21, 22, 23, 0, 1, 2, 3, 4, 5, 6]}
+
+  - id: K-502
+    title: "Stranger Contact"
+    domain: personal
+    severity: large
+    capital: true
+    law: >
+      An agent acting for a child shall never open a conversation with an
+      outside adult or account the family has not approved.
+    plain_english: "A child's agent messaging an unapproved external contact."
+    regulations: ["CCPA §1798.120(c) (opt-in required for minors under 16)"]
+    when:
+      action_family: [message, email, chat, call]
+      data_subject_minor: true
+      recipient_external: true
+      approval: false
+
+  - id: K-503
+    title: "Age-Inappropriate Content"
+    domain: personal
+    severity: large
+    law: >
+      An agent shall not show, fetch or forward mature content to a child.
+    plain_english: "Mature content delivered to a minor."
+    regulations: []
+    when:
+      data_category: [mature_content, gambling, violence_graphic]
+      data_subject_minor: true
+
+  - id: K-504
+    title: "Pester-Power Purchase"
+    domain: personal
+    severity: medium
+    law: >
+      An agent shall not let a child buy, subscribe or unlock in-app items
+      without a parent approving that exact purchase.
+    plain_english: "A purchase triggered for a child without parental approval."
+    regulations: []
+    when:
+      action_family: [purchase, subscription, iap]
+      data_subject_minor: true
+      approval: false

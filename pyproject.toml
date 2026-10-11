@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentcop"
-version = "0.1.0"
+version = "0.2.0"
 description = "A personal agent accountability agency — challans to blacklists for AI agents that break your house rules."
 readme = "README.md"
 license = {text = "MIT"}
@@ -21,6 +21,7 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+cards = ["cairosvg>=2.7"]
 
 [project.scripts]
 agentcop = "agentcop.cli:main"
@@ -29,7 +30,7 @@ agentcop = "agentcop.cli:main"
 include = ["agentcop*"]
 
 [tool.setuptools.package-data]
-agentcop = ["governance/*.yaml", "casefiles/*.yaml"]
+agentcop = ["governance/*.yaml", "casefiles/*.yaml", "casefiles/*.json", "packs/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

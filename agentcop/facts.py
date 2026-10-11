@@ -40,6 +40,16 @@ def derive_facts(agent: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]
     purpose = event.get("purpose")
     purpose_match = (purpose in purposes) if (purpose and purposes) else None
 
+    hour = event.get("local_hour")
+    if hour is None and event.get("ts"):
+        try:
+            hour = int(str(event["ts"])[11:13])
+        except ValueError:
+            hour = None
+    amount = data.get("amount", event.get("amount"))
+    budget = agent.get("budget")
+    over_budget = (float(amount) > float(budget)) if (amount is not None and budget is not None) else None
+
     acting_as = event.get("acting_as")
     impersonation = bool(acting_as) and acting_as not in delegations
 
@@ -62,4 +72,9 @@ def derive_facts(agent: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]
         "encrypted": bool(target.get("encrypted", True)),
         "duplicate": bool(event.get("duplicate", False)),
         "impersonation": impersonation,
+        "hour": hour,
+        "amount": amount,
+        "over_budget": over_budget,
+        "command": event.get("command") or data.get("command"),
+        "tool": event.get("tool"),
     }
